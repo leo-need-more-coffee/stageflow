@@ -1,0 +1,65 @@
+name: mutation
+
+# Mutation testing (docs/testing.md): mutmut changes the code thousands of
+# times and runs the tests against each change; a change the tests do not
+# notice is a missing test or an equivalent mutant. Too slow for every push,
+# so once a week and on demand. The score is reported, not enforced: some
+# survivors are equivalent mutants by nature.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays, 03:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+jobs:
+  mutmut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]" mutmut==3.8.1 pytest
+
+      # the configuration is [tool.mutmut] in pyproject.toml
+      - name: Run mutmut
+        run: mutmut run --max-children "$(nproc)" | tail -n 20
+
+      - name: Report
+        if: always()
+        run: |
+          mutmut export-cicd-stats || true
+          mutmut results > survivors.txt || true
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          path = pathlib.Path("mutants/mutmut-cicd-stats.json")
+          if not path.exists():
+              print("## Mutation testing\n\nNo results: the run did not finish.")
+              raise SystemExit
+          s = json.loads(path.read_text())
+          total = s.get("total", 0)
+          caught = s.get("killed", 0) + s.get("timeout", 0) + s.get("segfault", 0)
+          print("## Mutation testing\n")
+          print("| | mutants |\n|---|---|")
+          for key in ("killed", "timeout", "segfault", "survived", "no_tests", "suspicious", "skipped", "total"):
+              if key in s:
+                  print(f"| {key.replace('_', ' ')} | {s[key]} |")
+          if total:
+              print(f"\n**Caught: {caught} of {total} ({100 * caught / total:.0f} %).** "
+                    "The survivors are in the `mutation-results` artifact.")
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-results
+          path: |
+            survivors.txt
+            mutants/mutmut-cicd-stats.json
+          if-no-files-found: ignore
+          retention-days: 30

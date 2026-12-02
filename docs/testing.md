@@ -113,6 +113,11 @@ mutmut results          # the survivors
 mutmut show <name>      # the diff of one
 ```
 
+The same runs on GitHub every Monday (`.github/workflows/mutation.yml`, or
+by hand from the Actions tab): the counts go to the run's summary and the
+survivors to its `mutation-results` artifact. The score is reported, not
+enforced — some survivors are equivalent by nature.
+
 Results for `stageflow/core` and `stageflow/builtins` (6 275 mutants):
 
 | | mutants | |
