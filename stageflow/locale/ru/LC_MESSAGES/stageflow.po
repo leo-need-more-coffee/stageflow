@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: StageFlow VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-24 15:58+0000\n"
+"POT-Creation-Date: 2026-12-02 16:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: StageFlow\n"
 "Language: ru\n"
@@ -160,36 +160,36 @@ msgstr "Субпайплайн '{name}' не проходит проверку �
 msgid "Node with id '{node}' not found in pipeline"
 msgstr "Узла с id '{node}' в пайплайне нет"
 
-#: stageflow/core/pipeline.py:238
+#: stageflow/core/pipeline.py:251
 #, python-brace-format
 msgid "more than one entry node: {nodes} — there must be exactly one"
 msgstr "входных узлов больше одного: {nodes} — он должен быть ровно один"
 
-#: stageflow/core/pipeline.py:243
+#: stageflow/core/pipeline.py:256
 #, python-brace-format
 msgid "{node}: this entry node is not the pipeline entry point (entry = '{entry}')"
 msgstr "{node}: этот входной узел не является точкой входа пайплайна (entry = '{entry}')"
 
-#: stageflow/core/pipeline.py:249
+#: stageflow/core/pipeline.py:262
 #, python-brace-format
 msgid "{node}: jumping into the entry node '{entry}' is not allowed"
 msgstr "{node}: переход внутрь входного узла '{entry}' запрещён"
 
-#: stageflow/core/pipeline.py:261
+#: stageflow/core/pipeline.py:274
 msgid "The pipeline has no entry"
 msgstr "У пайплайна нет точки входа"
 
-#: stageflow/core/pipeline.py:264
+#: stageflow/core/pipeline.py:277
 #, python-brace-format
 msgid "Entry node '{entry}' not found in the graph"
 msgstr "Входного узла '{entry}' в графе нет"
 
-#: stageflow/core/pipeline.py:273
+#: stageflow/core/pipeline.py:286
 #, python-brace-format
 msgid "Duplicate node id: '{node}'"
 msgstr "Повторяющийся id узла: '{node}'"
 
-#: stageflow/core/pipeline.py:316
+#: stageflow/core/pipeline.py:329
 #, python-brace-format
 msgid "cycle in the graph: {cycle}"
 msgstr "цикл в графе: {cycle}"
@@ -450,9 +450,9 @@ msgstr "{node}: default '{target}' в графе не найден"
 msgid "Node '{node}': 'variables' must be an object"
 msgstr "Узел '{node}': 'variables' должен быть объектом"
 
-#: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:97
-#: stageflow/core/nodes/parallel.py:84 stageflow/core/nodes/stage.py:67
-#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:137
+#: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
+#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
+#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
 msgid "{node}: next '{target}' not found in the graph"
@@ -483,37 +483,47 @@ msgstr "{node}: циклическая зависимость переменны
 msgid "Node '{node}': field '{field}' is required"
 msgstr "Узел '{node}': поле '{field}' обязательно"
 
-#: stageflow/core/nodes/map_block.py:92 stageflow/core/nodes/try_block.py:117
+#: stageflow/core/nodes/map_block.py:91 stageflow/core/nodes/try_block.py:116
 #, python-brace-format
 msgid "{node}: body '{target}' not found in the graph"
 msgstr "{node}: body '{target}' в графе не найден"
 
-#: stageflow/core/nodes/map_block.py:102
+#: stageflow/core/nodes/map_block.py:101
 #, python-brace-format
 msgid "{node}: mode '{mode}' is not one of {allowed}"
 msgstr "{node}: режим '{mode}' не входит в {allowed}"
 
-#: stageflow/core/nodes/map_block.py:118
+#: stageflow/core/nodes/map_block.py:107 stageflow/core/nodes/parallel.py:84
+#: stageflow/core/nodes/try_block.py:121
+#, python-brace-format
+msgid ""
+"{node}: '{target}' is also reached after the block, from its next '{next}': the block"
+" would run nothing"
+msgstr ""
+"{node}: до «{target}» можно дойти и после блока, из его next «{next}»: "
+"блоку нечего будет выполнять"
+
+#: stageflow/core/nodes/map_block.py:123
 #, python-brace-format
 msgid "{node}: {field} '{name}' is not a valid variable name"
 msgstr "{node}: {field} '{name}' — недопустимое имя переменной"
 
-#: stageflow/core/nodes/map_block.py:123
+#: stageflow/core/nodes/map_block.py:128
 #, python-brace-format
 msgid "{node}: item_var and index_var are the same name"
 msgstr "{node}: item_var и index_var — одно и то же имя"
 
-#: stageflow/core/nodes/map_block.py:128
+#: stageflow/core/nodes/map_block.py:133
 #, python-brace-format
 msgid "{node}: collect source '{name}' must be a variable name"
 msgstr "{node}: collect, источник '{name}': нужно имя переменной"
 
-#: stageflow/core/nodes/map_block.py:129
+#: stageflow/core/nodes/map_block.py:134
 #, python-brace-format
 msgid "{node}: collect destination '{name}' must be a variable name"
 msgstr "{node}: collect, приёмник '{name}': нужно имя переменной"
 
-#: stageflow/core/nodes/map_block.py:146
+#: stageflow/core/nodes/map_block.py:151
 #, python-brace-format
 msgid ""
 "{node}: '{from_node}' leads to '{target}', outside the loop body; a road inside the "
@@ -522,12 +532,12 @@ msgstr ""
 "{node}: '{from_node}' ведёт в '{target}', за пределы тела цикла; дорога внутри тела "
 "должна заканчиваться внутри него"
 
-#: stageflow/core/nodes/map_block.py:189
+#: stageflow/core/nodes/map_block.py:194
 #, python-brace-format
 msgid "{node}: items '{items}' must be a list, got {got}"
 msgstr "{node}: в items '{items}' ожидался список, а пришло {got}"
 
-#: stageflow/core/nodes/map_block.py:277
+#: stageflow/core/nodes/map_block.py:282
 #, python-brace-format
 msgid "{node}: item {index} did not write '{source}', collected as '{target}'"
 msgstr "{node}: элемент {index} не записал '{source}', который собирается в '{target}'"
@@ -542,12 +552,12 @@ msgstr "{node}: нужна хотя бы одна ветка"
 msgid "{node}: entry of branch '{branch}' -> '{target}' not found in the graph"
 msgstr "{node}: вход ветки '{branch}' -> '{target}' в графе не найден"
 
-#: stageflow/core/nodes/parallel.py:113
+#: stageflow/core/nodes/parallel.py:119
 #, python-brace-format
 msgid "branch '{branch}' failed: {reason}"
 msgstr "ветка '{branch}' упала: {reason}"
 
-#: stageflow/core/nodes/parallel.py:153
+#: stageflow/core/nodes/parallel.py:159
 #, python-brace-format
 msgid "{node}: branches '{first}' and '{second}' both write {name}"
 msgstr "{node}: ветки '{first}' и '{second}' обе пишут {name}"
@@ -619,7 +629,9 @@ msgstr "{node}: субпайплайн '{name}' не найден"
 msgid ""
 "{node}: subpipeline '{name}' has a wait node: a saved run resumes at a node of the "
 "main graph"
-msgstr "{node}: в субпайплайне '{name}' есть узел wait: сохранённый прогон продолжается с узла основного графа"
+msgstr ""
+"{node}: в субпайплайне '{name}' есть узел wait: сохранённый прогон продолжается с "
+"узла основного графа"
 
 #: stageflow/core/nodes/subpipeline.py:72
 #, python-brace-format
@@ -642,17 +654,17 @@ msgstr "except: поле 'next' обязательно"
 msgid "Node '{node}': field 'body' is required"
 msgstr "Узел '{node}': поле 'body' обязательно"
 
-#: stageflow/core/nodes/try_block.py:122
+#: stageflow/core/nodes/try_block.py:127
 #, python-brace-format
 msgid "{node}: at least one handler is required in 'except'"
 msgstr "{node}: в 'except' нужен хотя бы один обработчик"
 
-#: stageflow/core/nodes/try_block.py:127
+#: stageflow/core/nodes/try_block.py:132
 #, python-brace-format
 msgid "{node}: except.next '{target}' not found in the graph"
 msgstr "{node}: except.next '{target}' в графе не найден"
 
-#: stageflow/core/nodes/try_block.py:132
+#: stageflow/core/nodes/try_block.py:137
 #, python-brace-format
 msgid "{node}: handler '{target}' is inside the block body"
 msgstr "{node}: обработчик '{target}' стоит внутри тела блока"
@@ -665,21 +677,27 @@ msgstr "{node}: on_timeout '{target}' в графе не найден"
 #: stageflow/core/nodes/wait.py:82
 #, python-brace-format
 msgid "{node}: timeout {value} is not a duration (seconds, or e.g. '90s', '15m', '2h', '7d')"
-msgstr "{node}: timeout {value} — не длительность (секунды или, например, '90s', '15m', '2h', '7d')"
+msgstr ""
+"{node}: timeout {value} — не длительность (секунды или, например, '90s', '15m', '2h',"
+" '7d')"
 
 #: stageflow/core/nodes/wait.py:88
 #, python-brace-format
 msgid ""
 "{node}: timeout and on_timeout go together: say how long to wait and where to go when"
 " nothing came"
-msgstr "{node}: timeout и on_timeout задаются вместе: сколько ждать и куда идти, если ничего не пришло"
+msgstr ""
+"{node}: timeout и on_timeout задаются вместе: сколько ждать и куда идти, если ничего "
+"не пришло"
 
 #: stageflow/core/nodes/wait.py:94
 #, python-brace-format
 msgid ""
 "{node}: a wait node cannot be inside the {type} node '{block}': a saved run resumes "
 "at a node of the main graph"
-msgstr "{node}: узел wait не может стоять внутри узла {type} '{block}': сохранённый прогон продолжается с узла основного графа"
+msgstr ""
+"{node}: узел wait не может стоять внутри узла {type} '{block}': сохранённый прогон "
+"продолжается с узла основного графа"
 
 #. the spec of a built-in stage
 #: ⁨stageflow/builtins (AppendListStage.description)⁩

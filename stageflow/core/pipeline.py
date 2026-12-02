@@ -223,6 +223,19 @@ class Pipeline:
             queue.extend(self.get_node(node_id).order_targets())
         return frozenset(seen)
 
+    def block_region(self, owner: str, starts: list[str | None],
+                     next: str | None) -> frozenset[str]:
+        """The nodes a block (try, map, parallel) runs as part of itself:
+        reachable from `starts` but not from the node after the block.
+
+        The walk from `next` stops at the block: on a cycle it comes back to
+        the block's node, and going on into the body from there would make
+        the whole body count as "after" and leave it empty.
+        """
+        stop = frozenset({owner})
+        after = self.reachable([next], stop_at=stop) if next else frozenset()
+        return self.reachable(starts, stop_at=after | stop)
+
     def entry_nodes(self) -> list[EntryNode]:
         return [node for node in self.nodes if isinstance(node, EntryNode)]
 

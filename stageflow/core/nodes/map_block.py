@@ -78,8 +78,7 @@ class MapNode(Node):
 
     def scope(self, pipeline: "Pipeline") -> frozenset[str]:
         if self._scope is None:
-            after = pipeline.reachable([self.next]) if self.next else frozenset()
-            self._scope = pipeline.reachable([self.body], stop_at=after) - {self.id}
+            self._scope = pipeline.block_region(self.id, [self.body], self.next)
         return self._scope
 
     def order_targets(self) -> list[str]:
@@ -103,6 +102,12 @@ class MapNode(Node):
                   node=self.id, mode=self.mode, allowed=", ".join(MODES))
             )
         errors.extend(self._validate_names())
+        if pipeline.has_node(self.body) and self.body not in self.scope(pipeline):
+            errors.append(
+                _("{node}: '{target}' is also reached after the block, from its "
+                  "next '{next}': the block would run nothing",
+                  node=self.id, target=self.body, next=self.next)
+            )
         if pipeline.has_node(self.body):
             errors.extend(self._validate_closed(pipeline))
         return errors

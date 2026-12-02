@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: StageFlow 0.16.0\n"
+"Project-Id-Version: StageFlow 0.17.1\n"
 "Report-Msgid-Bugs-To: https://github.com/leo-need-more-coffee/stageflow/issues\n"
-"POT-Creation-Date: 2026-11-24 15:58+0000\n"
+"POT-Creation-Date: 2026-12-02 16:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,36 +152,36 @@ msgstr ""
 msgid "Node with id '{node}' not found in pipeline"
 msgstr ""
 
-#: stageflow/core/pipeline.py:238
+#: stageflow/core/pipeline.py:251
 #, python-brace-format
 msgid "more than one entry node: {nodes} — there must be exactly one"
 msgstr ""
 
-#: stageflow/core/pipeline.py:243
+#: stageflow/core/pipeline.py:256
 #, python-brace-format
 msgid "{node}: this entry node is not the pipeline entry point (entry = '{entry}')"
 msgstr ""
 
-#: stageflow/core/pipeline.py:249
+#: stageflow/core/pipeline.py:262
 #, python-brace-format
 msgid "{node}: jumping into the entry node '{entry}' is not allowed"
 msgstr ""
 
-#: stageflow/core/pipeline.py:261
+#: stageflow/core/pipeline.py:274
 msgid "The pipeline has no entry"
 msgstr ""
 
-#: stageflow/core/pipeline.py:264
+#: stageflow/core/pipeline.py:277
 #, python-brace-format
 msgid "Entry node '{entry}' not found in the graph"
 msgstr ""
 
-#: stageflow/core/pipeline.py:273
+#: stageflow/core/pipeline.py:286
 #, python-brace-format
 msgid "Duplicate node id: '{node}'"
 msgstr ""
 
-#: stageflow/core/pipeline.py:316
+#: stageflow/core/pipeline.py:329
 #, python-brace-format
 msgid "cycle in the graph: {cycle}"
 msgstr ""
@@ -436,9 +436,9 @@ msgstr ""
 msgid "Node '{node}': 'variables' must be an object"
 msgstr ""
 
-#: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:97
-#: stageflow/core/nodes/parallel.py:84 stageflow/core/nodes/stage.py:67
-#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:137
+#: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
+#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
+#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
 msgid "{node}: next '{target}' not found in the graph"
@@ -469,49 +469,57 @@ msgstr ""
 msgid "Node '{node}': field '{field}' is required"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:92 stageflow/core/nodes/try_block.py:117
+#: stageflow/core/nodes/map_block.py:91 stageflow/core/nodes/try_block.py:116
 #, python-brace-format
 msgid "{node}: body '{target}' not found in the graph"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:102
+#: stageflow/core/nodes/map_block.py:101
 #, python-brace-format
 msgid "{node}: mode '{mode}' is not one of {allowed}"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:118
+#: stageflow/core/nodes/map_block.py:107 stageflow/core/nodes/parallel.py:84
+#: stageflow/core/nodes/try_block.py:121
 #, python-brace-format
-msgid "{node}: {field} '{name}' is not a valid variable name"
+msgid ""
+"{node}: '{target}' is also reached after the block, from its next '{next}': the block"
+" would run nothing"
 msgstr ""
 
 #: stageflow/core/nodes/map_block.py:123
 #, python-brace-format
-msgid "{node}: item_var and index_var are the same name"
+msgid "{node}: {field} '{name}' is not a valid variable name"
 msgstr ""
 
 #: stageflow/core/nodes/map_block.py:128
 #, python-brace-format
+msgid "{node}: item_var and index_var are the same name"
+msgstr ""
+
+#: stageflow/core/nodes/map_block.py:133
+#, python-brace-format
 msgid "{node}: collect source '{name}' must be a variable name"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:129
+#: stageflow/core/nodes/map_block.py:134
 #, python-brace-format
 msgid "{node}: collect destination '{name}' must be a variable name"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:146
+#: stageflow/core/nodes/map_block.py:151
 #, python-brace-format
 msgid ""
 "{node}: '{from_node}' leads to '{target}', outside the loop body; a road inside the "
 "body must end inside it"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:189
+#: stageflow/core/nodes/map_block.py:194
 #, python-brace-format
 msgid "{node}: items '{items}' must be a list, got {got}"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:277
+#: stageflow/core/nodes/map_block.py:282
 #, python-brace-format
 msgid "{node}: item {index} did not write '{source}', collected as '{target}'"
 msgstr ""
@@ -526,12 +534,12 @@ msgstr ""
 msgid "{node}: entry of branch '{branch}' -> '{target}' not found in the graph"
 msgstr ""
 
-#: stageflow/core/nodes/parallel.py:113
+#: stageflow/core/nodes/parallel.py:119
 #, python-brace-format
 msgid "branch '{branch}' failed: {reason}"
 msgstr ""
 
-#: stageflow/core/nodes/parallel.py:153
+#: stageflow/core/nodes/parallel.py:159
 #, python-brace-format
 msgid "{node}: branches '{first}' and '{second}' both write {name}"
 msgstr ""
@@ -620,17 +628,17 @@ msgstr ""
 msgid "Node '{node}': field 'body' is required"
 msgstr ""
 
-#: stageflow/core/nodes/try_block.py:122
+#: stageflow/core/nodes/try_block.py:127
 #, python-brace-format
 msgid "{node}: at least one handler is required in 'except'"
 msgstr ""
 
-#: stageflow/core/nodes/try_block.py:127
+#: stageflow/core/nodes/try_block.py:132
 #, python-brace-format
 msgid "{node}: except.next '{target}' not found in the graph"
 msgstr ""
 
-#: stageflow/core/nodes/try_block.py:132
+#: stageflow/core/nodes/try_block.py:137
 #, python-brace-format
 msgid "{node}: handler '{target}' is inside the block body"
 msgstr ""

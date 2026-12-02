@@ -65,8 +65,8 @@ class ParallelNode(Node):
     def enclosed(self, pipeline: "Pipeline") -> frozenset[str]:
         """The branches: everything reachable from their entries before the
         node after the block."""
-        after = pipeline.reachable([self.next]) if self.next else frozenset()
-        return pipeline.reachable([b["entry"] for b in self.branches], stop_at=after)
+        return pipeline.block_region(
+            self.id, [b["entry"] for b in self.branches], self.next)
 
     def validate(self, pipeline: "Pipeline") -> list[str]:
         errors = self._validate_common(pipeline)
@@ -78,6 +78,12 @@ class ParallelNode(Node):
                     _("{node}: entry of branch '{branch}' -> "
                       "'{target}' not found in the graph",
                       node=self.id, branch=branch["id"], target=branch["entry"])
+                )
+            elif branch["entry"] not in self.enclosed(pipeline):
+                errors.append(
+                    _("{node}: '{target}' is also reached after the block, from its "
+                      "next '{next}': the block would run nothing",
+                      node=self.id, target=branch["entry"], next=self.next)
                 )
         if self.next and not pipeline.has_node(self.next):
             errors.append(

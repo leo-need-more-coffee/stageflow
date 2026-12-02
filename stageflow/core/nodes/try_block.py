@@ -101,8 +101,7 @@ class TryNode(Node):
         return frozenset(found)
 
     def _region(self, pipeline: "Pipeline", start: str) -> frozenset[str]:
-        after = pipeline.reachable([self.next]) if self.next else frozenset()
-        return pipeline.reachable([start], stop_at=after) - {self.id}
+        return pipeline.block_region(self.id, [start], self.next)
 
     def order_targets(self) -> list[str]:
         targets = [self.body, *(h.next for h in self.handlers)]
@@ -116,6 +115,12 @@ class TryNode(Node):
             errors.append(
                 _("{node}: body '{target}' not found in the graph",
                   node=self.id, target=self.body)
+            )
+        elif self.body not in self.scope(pipeline):
+            errors.append(
+                _("{node}: '{target}' is also reached after the block, from its "
+                  "next '{next}': the block would run nothing",
+                  node=self.id, target=self.body, next=self.next)
             )
         if not self.handlers:
             errors.append(
