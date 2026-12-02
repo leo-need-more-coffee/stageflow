@@ -1431,6 +1431,28 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
+        Сигнатура, как у функции
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Несколько входов и выходов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         Остальной контракт
       
     </span>
@@ -2010,6 +2032,28 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
+        Сигнатура, как у функции
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Несколько входов и выходов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         Остальной контракт
       
     </span>
@@ -2109,7 +2153,57 @@
 <p>Всё остальное остаётся на своих местах. Ребёнок не видит фрейм родителя, а
 запись внутри ребёнка снаружи невидима, если его терминал не отдал её
 артефактом.</p>
-<h2 id="_2">Остальной контракт<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h2 id="_2">Сигнатура, как у функции<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>Субпайплайн может сказать, что он принимает и что отдаёт:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">"subpipelines"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"reply"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"answer"</span><span class="p">,</span><span class="w"> </span><span class="s2">"customer_name"</span><span class="p">,</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ticket_id"</span><span class="p">],</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">"returns"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"reply"</span><span class="p">],</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">"entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"start"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">"nodes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Тогда каждый вызов проверяется по ней, как вызов функции: вход, которого он не
+принимает; пропущенный параметр без значения по умолчанию (параметр, которому
+входной узел задаёт значение, необязателен, и это значение — его умолчание);
+артефакт, которого он не возвращает; терминал, который возвращает не всё из
+<code>returns</code>. Субпайплайн без <code>params</code> и <code>returns</code> проверяется как раньше.
+Редактор показывает вызов как <code>ƒ reply(answer, customer_name, text, ticket_id) → reply</code>
+и предлагает функции пайплайна рядом со стадиями.</p>
+<h2 id="_3">Несколько входов и выходов<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>Блок, вырезанный из графа с ветвлениями, редко имеет один вход и один выход.
+Два поля сохраняют дороги, которые были в графе:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Что значит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td>узел дочернего графа, с которого начать вместо того, куда ведёт его вход. Вход всё равно сначала задаёт свои переменные.</td>
+</tr>
+<tr>
+<td><code>exits</code></td>
+<td><code>{ "терминал дочернего графа": "узел родителя" }</code> — куда идти, если дочерний прогон закончился на этом терминале. Любое другое окончание идёт в <code>next</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"act_options"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"subpipeline"</span><span class="p">,</span><span class="w"> </span><span class="nt">"subpipeline_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"act"</span><span class="p">,</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"options"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"exits"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"context_after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"answer"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ask_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ask_id"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Блок, в который входят в двух местах, — это две карточки, вызывающие один
+субпайплайн, у одной из них <code>start</code>. Блок с двумя выходами — одна карточка с
+двумя <code>exits</code>; редактор рисует каждый как порт карточки, поэтому <code>switch</code> по
+результату после неё не нужен. Терминал, на котором закончился прогон, есть и в
+<code>SessionResult.terminal</code>.</p>
+<p>Валидация проверяет, что <code>start</code> — узел субпайплайна, каждый ключ <code>exits</code> —
+его терминал, а каждое значение — узел этого графа.</p>
+<h2 id="_4">Остальной контракт<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Артефакт, который запросили, а ребёнок не вернул, — это
   <code>ArtifactNotFoundError</code> с перечислением того, что он вернул: как и у
@@ -2127,6 +2221,14 @@
   своим разрешением был бы лазейкой мимо обоих. Дочерний граф валидируется
   политикой при создании своей сессии, а счётчики, которые он двигает, —
   родительские.</li>
+<li>Дочерний граф может <a href="../wait-node/">ждать</a> ввода. Ввод, отправленный в
+  прогон, дойдёт до ожидания, где бы оно ни стояло, а прогон, сохранённый там,
+  после восстановления продолжится внутри дочернего графа. Только не внутри
+  <code>try</code>, <code>map</code> или <code>parallel</code>: субпайплайн с <code>wait</code> нельзя вызывать из блока.</li>
+<li>События <a href="../step-debugging/">отладчика</a> для узла внутри субпайплайна несут
+  <code>path</code>: вызовы, внутри которых он стоит, от внешнего к внутреннему, в виде
+  <code>[{"node": "&lt;вызывающий узел&gt;", "subpipeline": "&lt;его субпайплайн&gt;"}]</code>. По id
+  узла не понять, в каком он графе (в каждом может быть свой <code>start</code>).</li>
 <li><code>retry</code> на узле повторяет весь дочерний прогон целиком.</li>
 <li>Идентификатор должен быть ключом <code>subpipelines</code> и не может совпадать с
   идентификатором корневого узла entry — валидация скажет это до запуска.</li>

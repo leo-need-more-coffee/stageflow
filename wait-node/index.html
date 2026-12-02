@@ -2231,7 +2231,8 @@ as started and finished, so instant pipelines pay nothing for this.</p>
 brought back after a restart, a deadline check — in
 <a href="../backend/6-waiting/">Building a backend, 6. Runs that wait</a>.</p>
 <h2 id="what-is-saved">What is saved<a class="headerlink" href="#what-is-saved" title="Permanent link">&para;</a></h2>
-<p>The frame, the node the run stopped at, the meters spent so far, the inputs
+<p>The frame, the node the run stopped at (and, inside a subpipeline, the
+subpipeline's frame and node, at every level), the meters spent so far, the inputs
 received, the deadlines of the waits — and <strong>the pipeline itself</strong>. A run
 continues with the graph it started with: editing a pipeline changes new runs,
 not the ones already waiting.</p>
@@ -2260,8 +2261,8 @@ it raises <code>CheckpointConflict</code> <strong>before running anything</stron
 <code>takeover=True</code>, which is the host saying "that process is gone" — StageFlow
 cannot tell a dead process from a slow one.</p>
 <h2 id="crashes-between-waits">Crashes between waits<a class="headerlink" href="#crashes-between-waits" title="Permanent link">&para;</a></h2>
-<p>With <code>checkpoint="every_node"</code> the run is also saved after every node of the
-main graph, so a crash loses at most the node that was running. That node
+<p>With <code>checkpoint="every_node"</code> the run is also saved after every node, inside
+subpipelines too, so a crash loses at most the node that was running. That node
 runs again after <code>restore(takeover=True)</code> — at least once, not exactly once.
 A stage with side effects should pass its <code>idempotency_key</code> to whatever it
 calls (a payment provider, a mail service): the key is the same for the run
@@ -2273,11 +2274,21 @@ that crashed and the run that repeated it.</p>
 <p>Saving after every node costs a write per node, so it is for long pipelines
 of slow stages, not for a chain of quick ones.</p>
 <h2 id="where-a-wait-may-stand">Where a wait may stand<a class="headerlink" href="#where-a-wait-may-stand" title="Permanent link">&para;</a></h2>
-<p>A saved run comes back at one node of the main graph. So a <code>wait</code> cannot be
-inside a <code>try</code> block, a <code>map</code> body, a <code>parallel</code> branch or a subpipeline:
-validation refuses it, naming the block. Wait before or after the block
-instead — a <code>wait</code> right after a <code>parallel</code> gets everything its branches
-produced.</p>
+<p>Anywhere in the main graph, and in a <a href="../subpipeline-node/">subpipeline</a> —
+at any depth. A run saved inside a subpipeline keeps the whole call stack:
+which subpipeline node it is in, the child's frame and the node it stopped at.
+Restored, it goes on inside the subpipeline, and the nodes the child had
+already run are not run again. <code>result.waiting["path"]</code> says where it is,
+outermost first: <code>["checkout", "ask"]</code> is the <code>ask</code> wait inside the
+subpipeline called by the node <code>checkout</code>.</p>
+<p>So a step that asks something can be a subpipeline of its own — the question,
+the answer and what it does with the answer together — and the main graph
+stays a handful of blocks.</p>
+<p>The one place a <code>wait</code> cannot be is inside a <code>try</code> block, a <code>map</code> body or a
+<code>parallel</code> branch, and a subpipeline with a <code>wait</code> cannot be called from one:
+the state of a block is not saved. Validation refuses it, naming the block.
+Wait before or after the block instead — a <code>wait</code> right after a <code>parallel</code>
+gets everything its branches produced.</p>
 <h2 id="stores">Stores<a class="headerlink" href="#stores" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

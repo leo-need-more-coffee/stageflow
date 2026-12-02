@@ -1972,7 +1972,9 @@ point (<code>debugger.vars</code>), and the <code>on_event</code> stream: <code>
 types — a mismatch is rejected with an event rather than crashing the session.</p>
 <p>The debugger also applies inside a <code>try</code> body, inside <code>parallel</code> branches and
 inside a subpipeline: every node goes through <code>Session.execute_node</code>, and a
-child session inherits the debugger. Commands are thread-safe.</p>
+child session inherits the debugger. Inside a subpipeline the events and
+<code>debugger.path</code> say which calls the node is in (see
+<a href="../subpipeline-node/">the subpipeline node</a>). Commands are thread-safe.</p>
 <p>The <a href="../tutorial/7-debugger/">editor</a> is a front end for exactly this: it stops
 between nodes, shows the frame on the left and the event stream on the right.</p>
 <p><img alt="The debugger stopped before a node" src="../img/debug-paused.png" /></p>

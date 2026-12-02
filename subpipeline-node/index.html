@@ -1428,6 +1428,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-signature-like-a-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A signature, like a function's
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-ways-in-and-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several ways in and out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-rest-of-the-contract" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2007,6 +2029,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-signature-like-a-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A signature, like a function's
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-ways-in-and-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several ways in and out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-rest-of-the-contract" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2110,6 +2154,56 @@ towards.</p>
 <p>Everything else stays where it is. The child cannot see the parent's frame,
 and a write inside the child is invisible outside unless its terminal exports
 it as an artifact.</p>
+<h2 id="a-signature-like-a-functions">A signature, like a function's<a class="headerlink" href="#a-signature-like-a-functions" title="Permanent link">&para;</a></h2>
+<p>A subpipeline can say what it takes and what it gives back:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">"subpipelines"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"reply"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"answer"</span><span class="p">,</span><span class="w"> </span><span class="s2">"customer_name"</span><span class="p">,</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ticket_id"</span><span class="p">],</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">"returns"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"reply"</span><span class="p">],</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">"entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"start"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">"nodes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Then every call is checked against it, as a function call is: an input it does
+not take, a parameter left out that has no default (a parameter the entry node
+gives a value is optional, and that value is its default), an artifact it does
+not return, and a terminal that does not return all of <code>returns</code>. A
+subpipeline without <code>params</code> and <code>returns</code> is checked as before. The editor
+shows a call as <code>ƒ reply(answer, customer_name, text, ticket_id) → reply</code> and
+offers the pipeline's functions next to its stages.</p>
+<h2 id="several-ways-in-and-out">Several ways in and out<a class="headerlink" href="#several-ways-in-and-out" title="Permanent link">&para;</a></h2>
+<p>A block cut out of a graph with branches rarely has one road in and one out.
+Two fields keep the roads the graph had:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Reads as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td>a node of the child to begin at, instead of where its entry leads. The entry still sets its variables first.</td>
+</tr>
+<tr>
+<td><code>exits</code></td>
+<td><code>{ "terminal of the child": "node of the parent" }</code> — where to go when the child ends at that terminal. Any other ending goes to <code>next</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"act_options"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"subpipeline"</span><span class="p">,</span><span class="w"> </span><span class="nt">"subpipeline_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"act"</span><span class="p">,</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"options"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"exits"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"context_after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"answer"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ask_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ask_id"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A block entered at two places is two cards calling the same subpipeline, one
+of them with <code>start</code>. A block with two ways out is one card with two <code>exits</code>;
+the editor draws each as a port of the card, so no <code>switch</code> on a result is
+needed after it. The terminal the run ended at is also in
+<code>SessionResult.terminal</code>.</p>
+<p>Validation checks that <code>start</code> is a node of the subpipeline, that each key of
+<code>exits</code> is one of its terminals, and that each value is a node of this graph.</p>
 <h2 id="the-rest-of-the-contract">The rest of the contract<a class="headerlink" href="#the-rest-of-the-contract" title="Permanent link">&para;</a></h2>
 <ul>
 <li>An artifact asked for and not returned is an <code>ArtifactNotFoundError</code> naming
@@ -2128,6 +2222,14 @@ it as an artifact.</p>
   to be: a child with its own allowance would be a way out of both. The child
   graph is validated against the policy when its session is built, and the
   meters it moves are the parent's.</li>
+<li>The child can <a href="../wait-node/">wait</a> for input. An input sent to the run
+  reaches the wait wherever it is, and a run saved there goes on inside the
+  child when restored. Not inside a <code>try</code>, <code>map</code> or <code>parallel</code>, though: a
+  subpipeline with a wait cannot be called from a block.</li>
+<li>The <a href="../step-debugging/">debugger</a> events of a node inside a subpipeline
+  carry <code>path</code>: the calls it is in, outermost first, as
+  <code>[{"node": "&lt;calling node&gt;", "subpipeline": "&lt;its subpipeline&gt;"}]</code>. A node
+  id alone does not say which graph it is in (every graph may have a <code>start</code>).</li>
 <li><code>retry</code> on the node repeats the whole child run.</li>
 <li>The id must be a key of <code>subpipelines</code>, and it may not be the id of the
   root entry node — validation says so before the run.</li>
