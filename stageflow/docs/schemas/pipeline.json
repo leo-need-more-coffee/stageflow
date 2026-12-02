@@ -21,6 +21,22 @@
       "description": "Id of the node execution starts from. Optional when the graph has a node of type 'entry' — that node is the entry point.",
       "type": "string"
     },
+    "params": {
+      "description": "For a graph used as a subpipeline: what a call passes in, like a function's parameters. A parameter with a value in the entry node's variables is optional (that is its default); the rest are required.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "returns": {
+      "description": "For a graph used as a subpipeline: what a call can take back, like a function's return values. Every terminal of the graph exports them as artifacts.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
     "metadata": {
       "type": "object"
     },
@@ -657,6 +673,18 @@
             "string",
             "null"
           ]
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "expose": {
           "$ref": "#/$defs/expose"

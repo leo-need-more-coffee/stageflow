@@ -72,7 +72,8 @@ brought back after a restart, a deadline check — in
 
 ## What is saved
 
-The frame, the node the run stopped at, the meters spent so far, the inputs
+The frame, the node the run stopped at (and, inside a subpipeline, the
+subpipeline's frame and node, at every level), the meters spent so far, the inputs
 received, the deadlines of the waits — and **the pipeline itself**. A run
 continues with the graph it started with: editing a pipeline changes new runs,
 not the ones already waiting.
@@ -112,8 +113,8 @@ cannot tell a dead process from a slow one.
 
 ## Crashes between waits
 
-With `checkpoint="every_node"` the run is also saved after every node of the
-main graph, so a crash loses at most the node that was running. That node
+With `checkpoint="every_node"` the run is also saved after every node, inside
+subpipelines too, so a crash loses at most the node that was running. That node
 runs again after `restore(takeover=True)` — at least once, not exactly once.
 A stage with side effects should pass its `idempotency_key` to whatever it
 calls (a payment provider, a mail service): the key is the same for the run
@@ -130,11 +131,23 @@ of slow stages, not for a chain of quick ones.
 
 ## Where a wait may stand
 
-A saved run comes back at one node of the main graph. So a `wait` cannot be
-inside a `try` block, a `map` body, a `parallel` branch or a subpipeline:
-validation refuses it, naming the block. Wait before or after the block
-instead — a `wait` right after a `parallel` gets everything its branches
-produced.
+Anywhere in the main graph, and in a [subpipeline](subpipeline-node.md) —
+at any depth. A run saved inside a subpipeline keeps the whole call stack:
+which subpipeline node it is in, the child's frame and the node it stopped at.
+Restored, it goes on inside the subpipeline, and the nodes the child had
+already run are not run again. `result.waiting["path"]` says where it is,
+outermost first: `["checkout", "ask"]` is the `ask` wait inside the
+subpipeline called by the node `checkout`.
+
+So a step that asks something can be a subpipeline of its own — the question,
+the answer and what it does with the answer together — and the main graph
+stays a handful of blocks.
+
+The one place a `wait` cannot be is inside a `try` block, a `map` body or a
+`parallel` branch, and a subpipeline with a `wait` cannot be called from one:
+the state of a block is not saved. Validation refuses it, naming the block.
+Wait before or after the block instead — a `wait` right after a `parallel`
+gets everything its branches produced.
 
 ## Stores
 

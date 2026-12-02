@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: StageFlow VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 16:42+0000\n"
+"POT-Creation-Date: 2026-12-02 20:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: StageFlow\n"
 "Language: ru\n"
@@ -96,7 +96,7 @@ msgstr "Не удалось вычислить CEL {expr}: {reason}"
 msgid "Snapshot contains the 'local' scope (pre-0.7.0); the frame is now called 'vars'"
 msgstr "В снимке есть область 'local' (до 0.7.0); фрейм теперь называется 'vars'"
 
-#: stageflow/core/debug.py:134
+#: stageflow/core/debug.py:156
 #, python-brace-format
 msgid "debugger before node '{node}'"
 msgstr "отладчик перед узлом '{node}'"
@@ -268,22 +268,22 @@ msgstr "типа узла '{name}' в реестре нет"
 msgid "{kind} '{name}' not found in registry"
 msgstr "{kind} '{name}': в реестре нет"
 
-#: stageflow/core/session.py:372
+#: stageflow/core/session.py:386
 #, python-brace-format
 msgid "{node}: reserve '{meter}' of stage {stage} is not a number: {value}"
 msgstr "{node}: резерв '{meter}' стадии {stage} — не число: {value}"
 
-#: stageflow/core/session.py:402
+#: stageflow/core/session.py:416
 #, python-brace-format
 msgid "Subpipeline '{name}' not found"
 msgstr "Субпайплайн '{name}' не найден"
 
-#: stageflow/core/session.py:474
+#: stageflow/core/session.py:513
 #, python-brace-format
-msgid "{node}: a wait node cannot be inside a block or a subpipeline"
-msgstr "{node}: узел wait не может стоять внутри блока или субпайплайна"
+msgid "{node}: a wait node cannot be inside a try, map or parallel block"
+msgstr "{node}: узел wait не может стоять внутри блока try, map или parallel"
 
-#: stageflow/core/session.py:695
+#: stageflow/core/session.py:778
 msgid "Pipeline is required to restore session"
 msgstr "Чтобы восстановить сессию, нужен пайплайн"
 
@@ -452,7 +452,7 @@ msgstr "Узел '{node}': 'variables' должен быть объектом"
 
 #: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
 #: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
-#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:142
+#: stageflow/core/nodes/subpipeline.py:193 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
 msgid "{node}: next '{target}' not found in the graph"
@@ -500,8 +500,8 @@ msgid ""
 "{node}: '{target}' is also reached after the block, from its next '{next}': the block"
 " would run nothing"
 msgstr ""
-"{node}: до «{target}» можно дойти и после блока, из его next «{next}»: "
-"блоку нечего будет выполнять"
+"{node}: до «{target}» можно дойти и после блока, из его next «{next}»: блоку нечего "
+"будет выполнять"
 
 #: stageflow/core/nodes/map_block.py:123
 #, python-brace-format
@@ -614,31 +614,66 @@ msgstr ""
 "{node}: выход '{output}' стадии {stage} имеет тип '{type}', а пишется в "
 "vars.{variable} с типом '{declared}'"
 
-#: stageflow/core/nodes/subpipeline.py:44
+#: stageflow/core/nodes/subpipeline.py:71
 #, python-brace-format
 msgid "Node '{node}': field 'subpipeline_id' is required"
 msgstr "Узел '{node}': поле 'subpipeline_id' обязательно"
 
-#: stageflow/core/nodes/subpipeline.py:60
+#: stageflow/core/nodes/subpipeline.py:119
+#, python-brace-format
+msgid "{node}: '{arg}' is not a parameter of '{name}' (it takes: {params})"
+msgstr "{node}: '{arg}' — не параметр '{name}' (принимает: {params})"
+
+#: stageflow/core/nodes/subpipeline.py:126
+#, python-brace-format
+msgid "{node}: '{name}' needs '{param}', and it has no default"
+msgstr "{node}: '{name}' нужен '{param}', а значения по умолчанию у него нет"
+
+#: stageflow/core/nodes/subpipeline.py:134
+#, python-brace-format
+msgid "{node}: '{name}' does not return '{value}' (it returns: {returns})"
+msgstr "{node}: '{name}' не возвращает '{value}' (возвращает: {returns})"
+
+#: stageflow/core/nodes/subpipeline.py:143
+#, python-brace-format
+msgid "{node}: terminal '{terminal}' of '{name}' does not return {missing}"
+msgstr "{node}: терминал '{terminal}' в '{name}' не возвращает {missing}"
+
+#: stageflow/core/nodes/subpipeline.py:157
+#, python-brace-format
+msgid "{node}: start '{target}' is not a node of subpipeline '{name}'"
+msgstr "{node}: start '{target}' — не узел субпайплайна '{name}'"
+
+#: stageflow/core/nodes/subpipeline.py:164
+#, python-brace-format
+msgid "{node}: exit '{terminal}' is not a terminal of subpipeline '{name}'"
+msgstr "{node}: выход '{terminal}' — не терминал субпайплайна '{name}'"
+
+#: stageflow/core/nodes/subpipeline.py:169
+#, python-brace-format
+msgid "{node}: exit '{terminal}' leads to '{target}', not found in the graph"
+msgstr "{node}: выход '{terminal}' ведёт в '{target}', такого узла в графе нет"
+
+#: stageflow/core/nodes/subpipeline.py:174
 #, python-brace-format
 msgid "{node}: subpipeline '{name}' not found"
 msgstr "{node}: субпайплайн '{name}' не найден"
 
-#: stageflow/core/nodes/subpipeline.py:66
+#: stageflow/core/nodes/subpipeline.py:181
 #, python-brace-format
 msgid ""
-"{node}: subpipeline '{name}' has a wait node: a saved run resumes at a node of the "
-"main graph"
+"{node}: subpipeline '{name}' has a wait node, so it cannot be called inside the "
+"{type} node '{block}'"
 msgstr ""
-"{node}: в субпайплайне '{name}' есть узел wait: сохранённый прогон продолжается с "
-"узла основного графа"
+"{node}: в субпайплайне '{name}' есть узел wait, поэтому его нельзя вызывать внутри "
+"узла {type} '{block}'"
 
-#: stageflow/core/nodes/subpipeline.py:72
+#: stageflow/core/nodes/subpipeline.py:188
 #, python-brace-format
 msgid "{node}: a subpipeline cannot reference the root entry node"
 msgstr "{node}: субпайплайн не может ссылаться на корневой входной узел"
 
-#: stageflow/core/nodes/subpipeline.py:95
+#: stageflow/core/nodes/subpipeline.py:211
 #, python-brace-format
 msgid ""
 "{node}: subpipeline '{name}' did not return artifact '{artifact}' (available: "
@@ -693,11 +728,11 @@ msgstr ""
 #: stageflow/core/nodes/wait.py:94
 #, python-brace-format
 msgid ""
-"{node}: a wait node cannot be inside the {type} node '{block}': a saved run resumes "
-"at a node of the main graph"
+"{node}: a wait node cannot be inside the {type} node '{block}': the state of a block "
+"is not saved"
 msgstr ""
-"{node}: узел wait не может стоять внутри узла {type} '{block}': сохранённый прогон "
-"продолжается с узла основного графа"
+"{node}: узел wait не может стоять внутри узла {type} '{block}': состояние блока не "
+"сохраняется"
 
 #. the spec of a built-in stage
 #: ⁨stageflow/builtins (AppendListStage.description)⁩

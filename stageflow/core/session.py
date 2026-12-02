@@ -80,6 +80,8 @@ class SessionResult:
     context: Context
     #: Every meter the run used (steps, tokens, ...), for billing or logging.
     meters: dict[str, float] = field(default_factory=dict)
+    #: The id of the terminal node the run ended at, if it reached one.
+    terminal: str | None = None
 
     @property
     def waiting(self) -> dict | None:
@@ -147,6 +149,8 @@ class Session:
         self.result: dict | None = None
         #: Set when a terminal node has ended the run.
         self.finished = False
+        #: The id of that terminal.
+        self.terminal: str | None = None
         self.event_history: deque[Event] = deque(maxlen=EVENT_HISTORY)
         self.inputs = InputHub(self._emit_input_event)
 
@@ -179,6 +183,16 @@ class Session:
         self._node_starts: dict[str, int] = {}
         #: >0 while running inside a block (try, map, parallel).
         self._nesting = 0
+        #: The session that called this one as a subpipeline, or None.
+        self._parent: Session | None = None
+        #: The subpipeline's session running now, kept when it is saved at a
+        #: wait so that the checkpoint holds the whole call stack.
+        self._child: Session | None = None
+        #: The node of the parent's graph that called this session.
+        self._call_node: str | None = None
+        #: A saved subpipeline call (see `_call_state`) to continue instead of
+        #: starting it afresh, the next time its node runs.
+        self._resume_call: dict | None = None
 
     def emit(self, event: Event) -> None:
         self.event_history.append(event)
@@ -404,6 +418,8 @@ class Session:
 
         data = dict(self.pipeline.subpipelines[node.subpipeline_id])
         data.setdefault("subpipelines", self.pipeline.subpipelines)
+        if node.start:
+            data = node.with_start(data)
         parent_types = self.pipeline.raw_json.get("types")
         if parent_types:
             data.setdefault("types", parent_types)
@@ -414,10 +430,14 @@ class Session:
                 replace(event, payload={"subpipeline_node": node.id, **(event.payload or {})})
             )
 
+        saved = self._resume_call
+        self._resume_call = None
+        if saved is not None and saved.get("node") != node.id:
+            saved = None
         child = Session(
             id=f"{self.id}:{node.id}",
             pipeline=child_pipeline,
-            context=child_ctx,
+            context=Context.from_dict(saved["context"]) if saved else child_ctx,
             event_handler=proxy_event,
             debugger=self.debugger,
             instrument=self.instrument,
@@ -425,9 +445,28 @@ class Session:
             policy=self.policy,
             budget=self.budget,
             reports_budget=False,
+            checkpoint=self.checkpoint,
         )
-        with self.budget.gauge("depth"):
-            return await child.run()
+        child._parent = self
+        child._call_node = node.id
+        # One inbox for the whole call stack: an input sent to the run reaches
+        # a wait wherever it is.
+        child.inputs = self.inputs
+        if saved:
+            child._load_call_state(saved)
+        self._child = child
+        try:
+            with self.budget.gauge("depth"):
+                result = await child.run()
+        except RunSuspended as suspended:
+            # Keep the child: the checkpoint saves where it stopped.
+            suspended.path.insert(0, node.id)
+            raise
+        except BaseException:
+            self._child = None
+            raise
+        self._child = None
+        return result
 
     async def run_scope(
         self,
@@ -467,11 +506,11 @@ class Session:
         timeout has passed. With a store and no input yet, saves the run
         instead of waiting (raises `RunSuspended`, which `run` turns into a
         `{"status": "waiting"}` result)."""
-        if self._nesting or not self._owns_budget:
+        if any(s._nesting for s in self._stack()):
             # Validation refuses this; a graph built in Python may not have
             # been validated.
             raise PipelineDefinitionError(
-                _("{node}: a wait node cannot be inside a block or a subpipeline",
+                _("{node}: a wait node cannot be inside a try, map or parallel block",
                   node=node.id)
             )
         now = time.time()
@@ -484,13 +523,49 @@ class Session:
 
         entry = self.inputs.take(node.input)
         if entry is None and (deadline is None or now < deadline):
-            if self.store is not None:
+            if self._root.store is not None:
                 raise RunSuspended(node.id, node.input, deadline)
             entry = await self.wait_input(
                 node.input, timeout=None if deadline is None else deadline - now)
         # Answered or timed out: a later visit (in a cycle) waits afresh.
         del self._waits[node.id]
         return entry
+
+    @property
+    def _root(self) -> "Session":
+        """The session of the main graph: the one with the store."""
+        session = self
+        while session._parent is not None:
+            session = session._parent
+        return session
+
+    def _stack(self) -> list["Session"]:
+        """This session and the ones that called it, innermost first."""
+        stack, session = [], self
+        while session is not None:
+            stack.append(session)
+            session = session._parent
+        return stack
+
+    def _call_state(self) -> dict:
+        """Where this subpipeline session is, for the parent's checkpoint.
+        The inputs, the meters and the pipeline belong to the main session."""
+        return {
+            "node": self._call_node,
+            "current_node_id": self._current_node_id,
+            "context": self.context.to_dict(),
+            "artifacts": dict(self.artifacts),
+            "waits": dict(self._waits),
+            "node_starts": dict(self._node_starts),
+            "call": self._child._call_state() if self._child is not None else None,
+        }
+
+    def _load_call_state(self, saved: dict) -> None:
+        self._current_node_id = saved.get("current_node_id")
+        self.artifacts = dict(saved.get("artifacts") or {})
+        self._waits = dict(saved.get("waits") or {})
+        self._node_starts = dict(saved.get("node_starts") or {})
+        self._resume_call = saved.get("call")
 
     # ------------------------------------------------------------ durability
 
@@ -542,6 +617,7 @@ class Session:
             return
         self.artifacts = {name: ctx.get_var(name) for name in node.artifacts}
         self.result = node.result
+        self.terminal = node.id
         self.finished = True
         self.emit_node_event("session_terminated", node, {"artifacts": sorted(self.artifacts)})
 
@@ -590,6 +666,10 @@ class Session:
                 raise
             self.result = over.as_result()
         except RunSuspended as suspended:
+            if self._parent is not None:
+                # A wait in a subpipeline: the main session saves the run,
+                # this session's state included (see `_call_state`).
+                raise
             # Saved at a wait node: the run goes on from there in `restore`.
             self._suspended = suspended
             self.result = suspended.as_result()
@@ -610,6 +690,7 @@ class Session:
             history=list(self.event_history),
             context=ctx,
             meters=self.budget.report(),
+            terminal=self.terminal,
         )
 
     async def _walk(self, node: "Node | None") -> None:
@@ -627,12 +708,12 @@ class Session:
             node, ctx = await self.execute_node(node, ctx)
             # Keep the current frame so that a snapshot resumes from it.
             self.context = ctx
-            if self.checkpoint == "every_node" and self.store is not None \
+            if self.checkpoint == "every_node" and self._root.store is not None \
                     and node is not None and not self.finished:
-                # Saved between nodes: after a crash the run goes on from
-                # the next one (`restore(takeover=True)`).
+                # Saved between nodes, in a subpipeline too: after a crash
+                # the run goes on from the next one (`restore(takeover=True)`).
                 self._current_node_id = node.id
-                await self._save(RUNNING)
+                await self._root._save(RUNNING)
 
     def _try_skip(self, node: Node) -> bool:
         if not (self._skip_requested and isinstance(node, StageNode)):
@@ -660,6 +741,8 @@ class Session:
             "pending_inputs": {k: list(v) for k, v in self.inputs.pending.items()},
             "waits": dict(self._waits),
             "waiting": self._suspended.as_result() if self._suspended else None,
+            # The subpipeline the run is inside, when it stopped in one.
+            "call": self._child._call_state() if self._child is not None else None,
             "node_starts": dict(self._node_starts),
             "stopped": self.stopped,
             "paused": self.paused,
@@ -716,6 +799,7 @@ class Session:
             session.inputs.pending.setdefault(type_, []).extend(entries)
         session._waits = dict(snapshot.get("waits") or {})
         session._node_starts = dict(snapshot.get("node_starts") or {})
+        session._resume_call = snapshot.get("call")
         session.event_history = deque(
             (Event.from_dict(e) for e in snapshot.get("event_history", [])),
             maxlen=EVENT_HISTORY,

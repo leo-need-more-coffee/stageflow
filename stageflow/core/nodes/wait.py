@@ -23,8 +23,8 @@ class WaitNode(Node):
     the payload's fields go to variables through `outputs`, as a stage's do,
     and with a `timeout` the run goes to `on_timeout` if nothing came.
 
-    A wait cannot be inside a `try`, `map` or `parallel` block or in a
-    subpipeline: a saved run resumes at a node of the main graph.
+    A wait can be in a subpipeline (the saved run keeps the call stack), but
+    not inside a `try`, `map` or `parallel` block, whose state is not saved.
     """
 
     def __init__(
@@ -92,7 +92,7 @@ class WaitNode(Node):
             if self.id in block.enclosed(pipeline):
                 errors.append(
                     _("{node}: a wait node cannot be inside the {type} node "
-                      "'{block}': a saved run resumes at a node of the main graph",
+                      "'{block}': the state of a block is not saved",
                       node=self.id, type=block.type, block=block.id)
                 )
         return errors

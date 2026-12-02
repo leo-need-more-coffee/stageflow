@@ -57,6 +57,54 @@ Everything else stays where it is. The child cannot see the parent's frame,
 and a write inside the child is invisible outside unless its terminal exports
 it as an artifact.
 
+## A signature, like a function's
+
+A subpipeline can say what it takes and what it gives back:
+
+```json
+"subpipelines": {
+  "reply": {
+    "params": ["answer", "customer_name", "text", "ticket_id"],
+    "returns": ["reply"],
+    "entry": "start",
+    "nodes": [ … ]
+  }
+}
+```
+
+Then every call is checked against it, as a function call is: an input it does
+not take, a parameter left out that has no default (a parameter the entry node
+gives a value is optional, and that value is its default), an artifact it does
+not return, and a terminal that does not return all of `returns`. A
+subpipeline without `params` and `returns` is checked as before. The editor
+shows a call as `ƒ reply(answer, customer_name, text, ticket_id) → reply` and
+offers the pipeline's functions next to its stages.
+
+## Several ways in and out
+
+A block cut out of a graph with branches rarely has one road in and one out.
+Two fields keep the roads the graph had:
+
+| Field | Reads as |
+|---|---|
+| `start` | a node of the child to begin at, instead of where its entry leads. The entry still sets its variables first. |
+| `exits` | `{ "terminal of the child": "node of the parent" }` — where to go when the child ends at that terminal. Any other ending goes to `next`. |
+
+```json
+{ "id": "act_options", "type": "subpipeline", "subpipeline_id": "act",
+  "start": "options",
+  "exits": { "context_after": "answer", "ask_id": "ask_id" } }
+```
+
+A block entered at two places is two cards calling the same subpipeline, one
+of them with `start`. A block with two ways out is one card with two `exits`;
+the editor draws each as a port of the card, so no `switch` on a result is
+needed after it. The terminal the run ended at is also in
+`SessionResult.terminal`.
+
+Validation checks that `start` is a node of the subpipeline, that each key of
+`exits` is one of its terminals, and that each value is a node of this graph.
+
 ## The rest of the contract
 
 - An artifact asked for and not returned is an `ArtifactNotFoundError` naming
@@ -75,6 +123,14 @@ it as an artifact.
   to be: a child with its own allowance would be a way out of both. The child
   graph is validated against the policy when its session is built, and the
   meters it moves are the parent's.
+- The child can [wait](wait-node.md) for input. An input sent to the run
+  reaches the wait wherever it is, and a run saved there goes on inside the
+  child when restored. Not inside a `try`, `map` or `parallel`, though: a
+  subpipeline with a wait cannot be called from a block.
+- The [debugger](step-debugging.md) events of a node inside a subpipeline
+  carry `path`: the calls it is in, outermost first, as
+  `[{"node": "<calling node>", "subpipeline": "<its subpipeline>"}]`. A node
+  id alone does not say which graph it is in (every graph may have a `start`).
 - `retry` on the node repeats the whole child run.
 - The id must be a key of `subpipelines`, and it may not be the id of the
   root entry node — validation says so before the run.

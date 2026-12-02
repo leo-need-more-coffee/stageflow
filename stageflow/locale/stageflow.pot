@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: StageFlow 0.17.1\n"
+"Project-Id-Version: StageFlow 0.18.0\n"
 "Report-Msgid-Bugs-To: https://github.com/leo-need-more-coffee/stageflow/issues\n"
-"POT-Creation-Date: 2026-12-02 16:42+0000\n"
+"POT-Creation-Date: 2026-12-02 20:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,7 +90,7 @@ msgstr ""
 msgid "Snapshot contains the 'local' scope (pre-0.7.0); the frame is now called 'vars'"
 msgstr ""
 
-#: stageflow/core/debug.py:134
+#: stageflow/core/debug.py:156
 #, python-brace-format
 msgid "debugger before node '{node}'"
 msgstr ""
@@ -258,22 +258,22 @@ msgstr ""
 msgid "{kind} '{name}' not found in registry"
 msgstr ""
 
-#: stageflow/core/session.py:372
+#: stageflow/core/session.py:386
 #, python-brace-format
 msgid "{node}: reserve '{meter}' of stage {stage} is not a number: {value}"
 msgstr ""
 
-#: stageflow/core/session.py:402
+#: stageflow/core/session.py:416
 #, python-brace-format
 msgid "Subpipeline '{name}' not found"
 msgstr ""
 
-#: stageflow/core/session.py:474
+#: stageflow/core/session.py:513
 #, python-brace-format
-msgid "{node}: a wait node cannot be inside a block or a subpipeline"
+msgid "{node}: a wait node cannot be inside a try, map or parallel block"
 msgstr ""
 
-#: stageflow/core/session.py:695
+#: stageflow/core/session.py:778
 msgid "Pipeline is required to restore session"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 
 #: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
 #: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
-#: stageflow/core/nodes/subpipeline.py:77 stageflow/core/nodes/try_block.py:142
+#: stageflow/core/nodes/subpipeline.py:193 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
 msgid "{node}: next '{target}' not found in the graph"
@@ -590,29 +590,64 @@ msgid ""
 "vars.{variable} typed '{declared}'"
 msgstr ""
 
-#: stageflow/core/nodes/subpipeline.py:44
+#: stageflow/core/nodes/subpipeline.py:71
 #, python-brace-format
 msgid "Node '{node}': field 'subpipeline_id' is required"
 msgstr ""
 
-#: stageflow/core/nodes/subpipeline.py:60
+#: stageflow/core/nodes/subpipeline.py:119
+#, python-brace-format
+msgid "{node}: '{arg}' is not a parameter of '{name}' (it takes: {params})"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:126
+#, python-brace-format
+msgid "{node}: '{name}' needs '{param}', and it has no default"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:134
+#, python-brace-format
+msgid "{node}: '{name}' does not return '{value}' (it returns: {returns})"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:143
+#, python-brace-format
+msgid "{node}: terminal '{terminal}' of '{name}' does not return {missing}"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:157
+#, python-brace-format
+msgid "{node}: start '{target}' is not a node of subpipeline '{name}'"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:164
+#, python-brace-format
+msgid "{node}: exit '{terminal}' is not a terminal of subpipeline '{name}'"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:169
+#, python-brace-format
+msgid "{node}: exit '{terminal}' leads to '{target}', not found in the graph"
+msgstr ""
+
+#: stageflow/core/nodes/subpipeline.py:174
 #, python-brace-format
 msgid "{node}: subpipeline '{name}' not found"
 msgstr ""
 
-#: stageflow/core/nodes/subpipeline.py:66
+#: stageflow/core/nodes/subpipeline.py:181
 #, python-brace-format
 msgid ""
-"{node}: subpipeline '{name}' has a wait node: a saved run resumes at a node of the "
-"main graph"
+"{node}: subpipeline '{name}' has a wait node, so it cannot be called inside the "
+"{type} node '{block}'"
 msgstr ""
 
-#: stageflow/core/nodes/subpipeline.py:72
+#: stageflow/core/nodes/subpipeline.py:188
 #, python-brace-format
 msgid "{node}: a subpipeline cannot reference the root entry node"
 msgstr ""
 
-#: stageflow/core/nodes/subpipeline.py:95
+#: stageflow/core/nodes/subpipeline.py:211
 #, python-brace-format
 msgid ""
 "{node}: subpipeline '{name}' did not return artifact '{artifact}' (available: "
@@ -663,8 +698,8 @@ msgstr ""
 #: stageflow/core/nodes/wait.py:94
 #, python-brace-format
 msgid ""
-"{node}: a wait node cannot be inside the {type} node '{block}': a saved run resumes "
-"at a node of the main graph"
+"{node}: a wait node cannot be inside the {type} node '{block}': the state of a block "
+"is not saved"
 msgstr ""
 
 #. the spec of a built-in stage

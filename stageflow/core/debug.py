@@ -11,6 +11,20 @@ RUN = "run"
 STEP = "step"
 
 
+def call_path(session) -> list[dict]:
+    """The subpipeline calls a session is inside, outermost first. A child
+    session shares the debugger, so its node ids alone would not say which
+    graph they are in."""
+    path = []
+    while session is not None and getattr(session, "_parent", None) is not None:
+        node = session._parent.pipeline.get_node(session._call_node) \
+            if session._call_node and session._parent.pipeline.has_node(session._call_node) else None
+        path.append({"node": session._call_node,
+                     "subpipeline": getattr(node, "subpipeline_id", None)})
+        session = session._parent
+    return path[::-1]
+
+
 class StepDebugger:
     """Step-by-step debugging: pause before each node, inspect and edit the
     frame, step or resume. Its control methods are thread-safe.
@@ -35,6 +49,10 @@ class StepDebugger:
         self._loop: asyncio.AbstractEventLoop | None = None
 
         self.node: str | None = None
+        #: The subpipeline calls the current node is inside, outermost first:
+        #: [{"node": <calling node>, "subpipeline": <its subpipeline>}, ...];
+        #: empty in the main graph.
+        self.path: list[dict] = []
         self.vars: dict[str, Any] = {}
         self.waiting = False
 
@@ -44,6 +62,7 @@ class StepDebugger:
             "mode": self.mode,
             "delay": self.delay,
             "node": self.node,
+            "path": list(self.path),
             "vars": dict(self.vars),
             "waiting": self.waiting,
         }
@@ -51,8 +70,10 @@ class StepDebugger:
     async def before_node(self, session, node, ctx: Context) -> Context:
         self._loop = asyncio.get_running_loop()
         self.node = node.id
+        self.path = call_path(session)
         self.vars = dict(ctx.vars)
-        self._emit("node_enter", node=node.id, node_type=node.type, vars=self.vars)
+        self._emit("node_enter", node=node.id, node_type=node.type, path=self.path,
+                   vars=self.vars)
 
         if self.mode == STEP:
             await self._wait_step()
@@ -65,7 +86,8 @@ class StepDebugger:
 
     async def after_node(self, session, node, ctx: Context) -> Context:
         self.vars = dict(ctx.vars)
-        self._emit("node_exit", node=node.id, node_type=node.type, vars=self.vars)
+        self._emit("node_exit", node=node.id, node_type=node.type, path=call_path(session),
+                   vars=self.vars)
         return ctx
 
     def step(self, count: int = 1) -> None:
@@ -107,7 +129,7 @@ class StepDebugger:
                     self._go.clear()
                     return
                 self.waiting = True
-            self._emit("paused", node=self.node, vars=dict(self.vars))
+            self._emit("paused", node=self.node, path=list(self.path), vars=dict(self.vars))
             await self._go.wait()
             with self._lock:
                 self.waiting = False

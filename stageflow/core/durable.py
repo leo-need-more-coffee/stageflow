@@ -60,10 +60,14 @@ class RunSuspended(BaseException):
         self.node_id = node_id
         self.input_type = input_type
         self.deadline = deadline
+        #: The subpipeline nodes the wait is inside, outermost first, then
+        #: the wait itself: ["ask"] in the main graph, ["checkout", "ask"]
+        #: in the subpipeline that the node "checkout" calls.
+        self.path: list[str] = [node_id]
 
     def as_result(self) -> dict:
         return {"status": WAITING, "node": self.node_id, "input": self.input_type,
-                "deadline": self.deadline}
+                "deadline": self.deadline, "path": list(self.path)}
 
 
 @dataclass(frozen=True, slots=True)

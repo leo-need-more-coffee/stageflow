@@ -271,8 +271,7 @@ class CrashTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PlacementTests(unittest.TestCase):
-    """A saved run resumes at a node of the main graph, so that is where a
-    wait may be."""
+    """A wait may be anywhere but inside a block, whose state is not saved."""
 
     WAIT = {"id": "w", "type": "wait", "input": "x", "next": "end"}
     END = {"id": "end", "type": "terminal"}
@@ -299,13 +298,29 @@ class PlacementTests(unittest.TestCase):
                                      block, inner, self.END])
                 self.assertIn(f"cannot be inside the {kind} node 'b'", found)
 
-    def test_in_a_subpipeline_is_refused(self):
+    def test_in_a_subpipeline_is_fine(self):
         found = self.errors(
             [{"id": "s", "type": "entry", "next": "sub"},
              {"id": "sub", "type": "subpipeline", "subpipeline_id": "inner", "next": "end"},
              self.END],
             subpipelines={"inner": {"entry": "w", "nodes": [dict(self.WAIT), dict(self.END)]}})
-        self.assertIn("has a wait node", found)
+        self.assertEqual(found, "")
+
+    def test_a_waiting_subpipeline_inside_a_block_is_refused(self):
+        inner = {"entry": "w", "nodes": [dict(self.WAIT), dict(self.END)]}
+        outer = {"entry": "c", "nodes": [
+            {"id": "c", "type": "subpipeline", "subpipeline_id": "inner", "next": "end"},
+            dict(self.END)]}
+        for called in ("inner", "outer"):  # directly, or through another subpipeline
+            with self.subTest(called=called):
+                found = self.errors(
+                    [{"id": "s", "type": "entry", "next": "b"},
+                     {"id": "b", "type": "try", "body": "sub", "next": "end",
+                      "except": [{"error_equals": ["*"], "next": "end"}]},
+                     {"id": "sub", "type": "subpipeline", "subpipeline_id": called},
+                     self.END],
+                    subpipelines={"inner": inner, "outer": outer})
+                self.assertIn("cannot be called inside the try node 'b'", found)
 
     def test_after_a_block_is_fine(self):
         found = self.errors([

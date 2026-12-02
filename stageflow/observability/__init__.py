@@ -36,6 +36,8 @@ def outcome_of(session: "Session", error: BaseException | None = None) -> str:
     if error is not None:
         if isinstance(error, BudgetExceeded):
             return "budget_exceeded"
+        if isinstance(error, RunSuspended):
+            return "waiting"  # a subpipeline whose run was saved at a wait
         return "cancelled" if _is_cancel(error) else "failed"
     result = session.result or {}
     if result.get("status") == "budget_exceeded":
