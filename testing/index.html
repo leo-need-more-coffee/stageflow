@@ -2265,6 +2265,10 @@ that does not matter.</p>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>mutmut<span class="w"> </span>results<span class="w">          </span><span class="c1"># the survivors</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>mutmut<span class="w"> </span>show<span class="w"> </span>&lt;name&gt;<span class="w">      </span><span class="c1"># the diff of one</span>
 </code></pre></div>
+<p>The same runs on GitHub every Monday (<code>.github/workflows/mutation.yml</code>, or
+by hand from the Actions tab): the counts go to the run's summary and the
+survivors to its <code>mutation-results</code> artifact. The score is reported, not
+enforced — some survivors are equivalent by nature.</p>
 <p>Results for <code>stageflow/core</code> and <code>stageflow/builtins</code> (6 275 mutants):</p>
 <table>
 <thead>

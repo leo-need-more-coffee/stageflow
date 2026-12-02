@@ -2265,6 +2265,10 @@
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>mutmut<span class="w"> </span>results<span class="w">          </span><span class="c1"># выжившие</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>mutmut<span class="w"> </span>show<span class="w"> </span>&lt;имя&gt;<span class="w">       </span><span class="c1"># дифф одного из них</span>
 </code></pre></div>
+<p>То же самое каждый понедельник запускается на GitHub
+(<code>.github/workflows/mutation.yml</code>, или вручную со вкладки Actions): счётчики
+попадают в сводку прогона, выжившие мутанты — в артефакт <code>mutation-results</code>.
+Оценка показывается, но не проверяется: часть выживших эквивалентна по природе.</p>
 <p>Итог по <code>stageflow/core</code> и <code>stageflow/builtins</code> (6 275 мутантов):</p>
 <table>
 <thead>
