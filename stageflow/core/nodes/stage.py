@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from ...exceptions import PipelineDefinitionError, RegistryError
 from ...i18n import _
 from ..context import Context
-from ..spec import stage_contract
+from ..spec import StageContract, stage_contract
 from ..stage import BaseStage, get_stage
 from .base import Node, register_node
 from .bindings import CEL_SUFFIX, apply_outputs, normalize_bucket, resolve_arguments
@@ -59,9 +59,13 @@ class StageNode(Node):
     def validate(self, pipeline: "Pipeline") -> list[str]:
         errors = self._validate_common(pipeline)
         try:
-            get_stage(self.stage)
+            contract = stage_contract(get_stage(self.stage))
         except RegistryError as exc:
             errors.append(_("{node}: {reason}", node=self.id, reason=exc))
+        else:
+            errors.extend(self._validate_arguments(pipeline, contract))
+            errors.extend(self._validate_output_fields(contract))
+            errors.extend(self._validate_variable_types(pipeline, contract))
         if self.next and not pipeline.has_node(self.next):
             errors.append(
                 _("{node}: next '{target}' not found in the graph",
@@ -77,8 +81,50 @@ class StageNode(Node):
         if self.outputs and not isinstance(self.outputs, dict):
             errors.append(_("{node}: outputs must be an object", node=self.id))
         errors.extend(self._validate_legacy_scope())
-        errors.extend(self._validate_output_fields())
-        errors.extend(self._validate_variable_types(pipeline))
+        return errors
+
+    def _validate_arguments(self, pipeline: "Pipeline", contract: StageContract) -> list[str]:
+        hints = contract.arguments
+        seen: set[str] = set()
+        refs = self.arguments.get("vars")
+        plain_refs = set(refs) if isinstance(refs, (dict, list)) else set()
+        errors = []
+        for bucket in ("const", "vars"):
+            values = self.arguments.get(bucket)
+            if not isinstance(values, (dict, list)):
+                continue
+            for key in values:
+                name = key.removesuffix(CEL_SUFFIX)
+                # Plain vars deliberately override same-name constants.
+                # A CEL key would silently discard a computed binding.
+                if bucket == "const" and key == name and name in plain_refs:
+                    continue
+                if name in seen:
+                    errors.append(
+                        _("{node}: argument '{argument}' is bound more than once",
+                          node=self.id, argument=name)
+                    )
+                seen.add(name)
+                if hints and name not in hints and "*" not in hints:
+                    errors.append(
+                        _("{node}: unknown argument '{argument}' of stage {stage} "
+                          "(available: {available})", node=self.id, argument=name,
+                          stage=self.stage, available=sorted(hints))
+                    )
+                if bucket == "const" and isinstance(values, dict) and key == name:
+                    hint = hints.get(name, hints.get("*"))
+                    if not pipeline.typesystem.literal_compatible(values[key], hint):
+                        errors.append(
+                            _("{node}: argument '{argument}' of stage {stage} expects "
+                              "'{expected}', got literal of type '{actual}'",
+                              node=self.id, argument=name, stage=self.stage,
+                              expected=hint, actual=type(values[key]).__name__)
+                        )
+        for name in sorted(contract.required_arguments - seen):
+            errors.append(
+                _("{node}: required argument '{argument}' of stage {stage} is missing",
+                  node=self.id, argument=name, stage=self.stage)
+            )
         return errors
 
     def _validate_legacy_scope(self) -> list[str]:
@@ -89,12 +135,7 @@ class StageNode(Node):
             if isinstance((self.outputs or {}).get(key), dict)
         ]
 
-    def _validate_output_fields(self) -> list[str]:
-        try:
-            contract = stage_contract(get_stage(self.stage))
-        except RegistryError:
-            return []
-
+    def _validate_output_fields(self, contract: StageContract) -> list[str]:
         declared = set(contract.outputs)
         if not declared or "*" in declared:
             return []
@@ -107,15 +148,10 @@ class StageNode(Node):
             if not key.endswith(CEL_SUFFIX) and key not in declared
         ]
 
-    def _validate_variable_types(self, pipeline: "Pipeline") -> list[str]:
+    def _validate_variable_types(self, pipeline: "Pipeline", contract: StageContract) -> list[str]:
         ts = pipeline.typesystem
         if not ts.has_declarations():
             return []
-        try:
-            contract = stage_contract(get_stage(self.stage))
-        except RegistryError:
-            return []
-
         arg_hints = contract.arguments
         out_hints = contract.outputs
         errors: list[str] = []
@@ -126,7 +162,7 @@ class StageNode(Node):
                 if arg_name.endswith(CEL_SUFFIX):
                     continue
                 declared = ts.declared(var_ref)
-                hint = arg_hints.get(arg_name)
+                hint = arg_hints.get(arg_name, arg_hints.get("*"))
                 if declared is not None and not ts.hint_compatible(declared, hint):
                     errors.append(
                         _("{node}: argument '{argument}' of stage {stage} expects "

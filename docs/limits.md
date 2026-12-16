@@ -191,6 +191,14 @@ reaches a session another way — a graph assembled in Python and never
 validated — is **clamped** instead: fifty attempts on a plan allowing three
 run three times, and the event says three.
 
+The delay between attempts counts towards `seconds`. If the deadline
+expires during backoff, the run ends with `budget_exceeded`. The runtime
+checks the deadline again before retrying, even when the delay is zero.
+
+Cancellation in `asyncio` is cooperative. A stage blocking the event loop
+can keep running past its deadline. Use a separate worker process with
+host-enforced limits for work that needs a hard cutoff.
+
 ## Waiting for a person is not work
 
 A pipeline that asks a question and waits is not consuming the host, so the

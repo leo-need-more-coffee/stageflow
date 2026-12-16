@@ -26,6 +26,7 @@ from .durable import (
 from .event import Event
 from .inputs import InputHub
 from .instrument import Instrument
+from .invocation import Invocations
 from .nodes import Node, StageNode, TerminalNode
 from .pipeline import Pipeline
 from .policy import OPEN, Policy
@@ -179,8 +180,7 @@ class Session:
         self._waits: dict[str, float | None] = {}
         #: Set when the run was saved at a wait node instead of ending.
         self._suspended: RunSuspended | None = None
-        #: How many times each node has started, for idempotency keys.
-        self._node_starts: dict[str, int] = {}
+        self.invocations = Invocations(id)
         #: >0 while running inside a block (try, map, parallel).
         self._nesting = 0
         #: The session that called this one as a subpipeline, or None.
@@ -304,7 +304,9 @@ class Session:
         self.policy.check_node_type(node.type, node.id)
         self.budget.check_deadline()
         self.budget.charge("steps", 1)
-        self._node_starts[node.id] = self._node_starts.get(node.id, 0) + 1
+        # Continuing a saved call is still the same visit to the caller.
+        if self._resume_call is None or self._resume_call.get("node") != node.id:
+            self.invocations.start(node.id)
 
         if self.instrument is None:
             return await self._execute_node(node, ctx)
@@ -347,7 +349,7 @@ class Session:
         self.budget.charge_all(reserved)
 
         stage = stage_cls(stage_id=node.id, arguments=kwargs, session=self)
-        stage.idempotency_key = f"{self.id}:{node.id}:{self._node_starts.get(node.id, 1)}"
+        stage.idempotency_key = self.invocations.stage_key(node.id)
         self.emit_node_event("stage_started", node, {"stage": node.stage})
         try:
             await self._run_stage_body(stage)
@@ -447,6 +449,7 @@ class Session:
             reports_budget=False,
             checkpoint=self.checkpoint,
         )
+        child.invocations.root.prefix = self.invocations.child_prefix(node.id)
         child._parent = self
         child._call_node = node.id
         # One inbox for the whole call stack: an input sent to the run reaches
@@ -556,15 +559,15 @@ class Session:
             "context": self.context.to_dict(),
             "artifacts": dict(self.artifacts),
             "waits": dict(self._waits),
-            "node_starts": dict(self._node_starts),
-            "call": self._child._call_state() if self._child is not None else None,
+            "node_starts": dict(self.invocations.root.starts),
+            "call": self._child._call_state() if self._child is not None else self._resume_call,
         }
 
     def _load_call_state(self, saved: dict) -> None:
         self._current_node_id = saved.get("current_node_id")
         self.artifacts = dict(saved.get("artifacts") or {})
         self._waits = dict(saved.get("waits") or {})
-        self._node_starts = dict(saved.get("node_starts") or {})
+        self.invocations.root.starts = dict(saved.get("node_starts") or {})
         self._resume_call = saved.get("call")
 
     # ------------------------------------------------------------ durability
@@ -709,7 +712,10 @@ class Session:
             # Keep the current frame so that a snapshot resumes from it.
             self.context = ctx
             if self.checkpoint == "every_node" and self._root.store is not None \
-                    and node is not None and not self.finished:
+                    and node is not None and not self.finished and not any(
+                        s._nesting for s in self._stack()):
+                # A child inside a block cannot checkpoint a single branch:
+                # only the enclosing block can commit its complete result.
                 # Saved between nodes, in a subpipeline too: after a crash
                 # the run goes on from the next one (`restore(takeover=True)`).
                 self._current_node_id = node.id
@@ -742,8 +748,8 @@ class Session:
             "waits": dict(self._waits),
             "waiting": self._suspended.as_result() if self._suspended else None,
             # The subpipeline the run is inside, when it stopped in one.
-            "call": self._child._call_state() if self._child is not None else None,
-            "node_starts": dict(self._node_starts),
+            "call": self._child._call_state() if self._child is not None else self._resume_call,
+            "node_starts": dict(self.invocations.root.starts),
             "stopped": self.stopped,
             "paused": self.paused,
             "skip_requested": self._skip_requested,
@@ -798,7 +804,7 @@ class Session:
         for type_, entries in (snapshot.get("pending_inputs") or {}).items():
             session.inputs.pending.setdefault(type_, []).extend(entries)
         session._waits = dict(snapshot.get("waits") or {})
-        session._node_starts = dict(snapshot.get("node_starts") or {})
+        session.invocations.root.starts = dict(snapshot.get("node_starts") or {})
         session._resume_call = snapshot.get("call")
         session.event_history = deque(
             (Event.from_dict(e) for e in snapshot.get("event_history", [])),

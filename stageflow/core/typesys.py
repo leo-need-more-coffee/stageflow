@@ -399,6 +399,15 @@ class TypeSystem:
                     )
         return errors
 
+    @staticmethod
+    def literal_compatible(value: Any, hint: Any) -> bool:
+        """Only enforce known hints on JSON literals. bool is distinct from int."""
+        allowed = _HINT_KINDS.get(hint.lower()) if isinstance(hint, str) else None
+        if allowed is None:
+            return True
+        kind = {str: "string", dict: "map"}.get(type(value), type(value).__name__)
+        return kind in allowed
+
     def hint_compatible(self, declared: VarType, hint: Any) -> bool:
         if not isinstance(hint, str):
             return True

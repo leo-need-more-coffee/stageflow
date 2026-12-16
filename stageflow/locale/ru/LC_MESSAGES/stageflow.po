@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: StageFlow VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 20:09+0000\n"
+"POT-Creation-Date: 2026-12-16 09:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: StageFlow\n"
 "Language: ru\n"
@@ -92,7 +92,7 @@ msgstr "Не удалось скомпилировать CEL {expr}: {reason}"
 msgid "Cannot evaluate CEL {expr}: {reason}"
 msgstr "Не удалось вычислить CEL {expr}: {reason}"
 
-#: stageflow/core/context.py:47
+#: stageflow/core/context.py:79
 msgid "Snapshot contains the 'local' scope (pre-0.7.0); the frame is now called 'vars'"
 msgstr "В снимке есть область 'local' (до 0.7.0); фрейм теперь называется 'vars'"
 
@@ -268,22 +268,22 @@ msgstr "типа узла '{name}' в реестре нет"
 msgid "{kind} '{name}' not found in registry"
 msgstr "{kind} '{name}': в реестре нет"
 
-#: stageflow/core/session.py:386
+#: stageflow/core/session.py:388
 #, python-brace-format
 msgid "{node}: reserve '{meter}' of stage {stage} is not a number: {value}"
 msgstr "{node}: резерв '{meter}' стадии {stage} — не число: {value}"
 
-#: stageflow/core/session.py:416
+#: stageflow/core/session.py:418
 #, python-brace-format
 msgid "Subpipeline '{name}' not found"
 msgstr "Субпайплайн '{name}' не найден"
 
-#: stageflow/core/session.py:513
+#: stageflow/core/session.py:516
 #, python-brace-format
 msgid "{node}: a wait node cannot be inside a try, map or parallel block"
 msgstr "{node}: узел wait не может стоять внутри блока try, map или parallel"
 
-#: stageflow/core/session.py:778
+#: stageflow/core/session.py:784
 msgid "Pipeline is required to restore session"
 msgstr "Чтобы восстановить сессию, нужен пайплайн"
 
@@ -381,7 +381,7 @@ msgstr ""
 msgid "variable vars.{name} references unknown type '{ref}'"
 msgstr "переменная vars.{name} ссылается на неизвестный тип '{ref}'"
 
-#: stageflow/core/typesys.py:423
+#: stageflow/core/typesys.py:432
 #, python-brace-format
 msgid "{where}: {reason}"
 msgstr "{where}: {reason}"
@@ -451,7 +451,7 @@ msgid "Node '{node}': 'variables' must be an object"
 msgstr "Узел '{node}': 'variables' должен быть объектом"
 
 #: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
-#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
+#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:71
 #: stageflow/core/nodes/subpipeline.py:193 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
@@ -537,7 +537,7 @@ msgstr ""
 msgid "{node}: items '{items}' must be a list, got {got}"
 msgstr "{node}: в items '{items}' ожидался список, а пришло {got}"
 
-#: stageflow/core/nodes/map_block.py:282
+#: stageflow/core/nodes/map_block.py:283
 #, python-brace-format
 msgid "{node}: item {index} did not write '{source}', collected as '{target}'"
 msgstr "{node}: элемент {index} не записал '{source}', который собирается в '{target}'"
@@ -572,17 +572,41 @@ msgstr "Узел '{node}': поле 'stage' обязательно"
 msgid "{node}: {reason}"
 msgstr "{node}: {reason}"
 
-#: stageflow/core/nodes/stage.py:74
+#: stageflow/core/nodes/stage.py:78
 #, python-brace-format
 msgid "{node}: arguments.{bucket} must be an object or a list"
 msgstr "{node}: arguments.{bucket} должен быть объектом или списком"
 
-#: stageflow/core/nodes/stage.py:78
+#: stageflow/core/nodes/stage.py:82
 #, python-brace-format
 msgid "{node}: outputs must be an object"
 msgstr "{node}: outputs должен быть объектом"
 
-#: stageflow/core/nodes/stage.py:86
+#: stageflow/core/nodes/stage.py:104
+#, python-brace-format
+msgid "{node}: argument '{argument}' is bound more than once"
+msgstr "{node}: аргумент «{argument}» передан несколько раз"
+
+#: stageflow/core/nodes/stage.py:110
+#, python-brace-format
+msgid "{node}: unknown argument '{argument}' of stage {stage} (available: {available})"
+msgstr "{node}: неизвестный аргумент «{argument}» стадии {stage} (доступны: {available})"
+
+#: stageflow/core/nodes/stage.py:118
+#, python-brace-format
+msgid ""
+"{node}: argument '{argument}' of stage {stage} expects '{expected}', got literal of "
+"type '{actual}'"
+msgstr ""
+"{node}: аргумент «{argument}» стадии {stage} ожидает тип «{expected}», получен "
+"литерал типа «{actual}»"
+
+#: stageflow/core/nodes/stage.py:125
+#, python-brace-format
+msgid "{node}: required argument '{argument}' of stage {stage} is missing"
+msgstr "{node}: отсутствует обязательный аргумент «{argument}» стадии {stage}"
+
+#: stageflow/core/nodes/stage.py:132
 #, python-brace-format
 msgid ""
 "{node}: the '{scope}' scope level in outputs was removed in 0.7.0 — keys are flat: "
@@ -591,12 +615,12 @@ msgstr ""
 "{node}: уровень области '{scope}' в outputs убран в 0.7.0 — ключи плоские: "
 "{{\"result_field\": \"variable\"}}"
 
-#: stageflow/core/nodes/stage.py:103
+#: stageflow/core/nodes/stage.py:144
 #, python-brace-format
 msgid "{node}: stage {stage} does not return field '{field}' (available: {available})"
 msgstr "{node}: стадия {stage} не возвращает поле '{field}' (есть: {available})"
 
-#: stageflow/core/nodes/stage.py:132
+#: stageflow/core/nodes/stage.py:168
 #, python-brace-format
 msgid ""
 "{node}: argument '{argument}' of stage {stage} expects '{expected}', but "
@@ -605,7 +629,7 @@ msgstr ""
 "{node}: аргумент '{argument}' стадии {stage} ждёт '{expected}', а vars.{variable} "
 "объявлена как '{declared}'"
 
-#: stageflow/core/nodes/stage.py:145
+#: stageflow/core/nodes/stage.py:181
 #, python-brace-format
 msgid ""
 "{node}: output '{output}' of stage {stage} has type '{type}', but is written to "

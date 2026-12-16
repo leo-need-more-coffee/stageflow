@@ -257,9 +257,10 @@ class MapNode(Node):
         # One concurrency unit per item: a long list runs within the limit
         # instead of failing.
         async with session.budget.slot("concurrency"):
-            _, ctx = await session.run_scope(
-                session.pipeline.get_node(self.body), ctx, scope
-            )
+            with session.invocations.branch(self.id, index):
+                _, ctx = await session.run_scope(
+                    session.pipeline.get_node(self.body), ctx, scope
+                )
         session.emit_node_event("map_item_completed", self, {"index": index})
         return ctx
 

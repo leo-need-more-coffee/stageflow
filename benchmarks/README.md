@@ -92,12 +92,15 @@ per stage. The history is a window of the last 10 000 events
 (`EVENT_HISTORY`), so once it is full a run stops growing however long it
 goes on. A `map` also holds the list it collects, which is its result.
 
-The last row is the frame at work: a list of a megabyte, written into the
-frame and passed from stage to stage a thousand times, costs nothing beyond
-the run itself — every stage gets the same object, nothing is copied.
+The last row predates 0.19.0. Since that release the frame copies JSON
+lists and dictionaries on reads and writes to isolate stages and sessions.
+The cost depends on the size and shape of the values.
 
-## Not measured here
+## JSON isolation
 
-Real stages: an LLM call is hundreds of milliseconds, a database query
-milliseconds. Against that, a few microseconds of framework per node is noise;
-the point of these numbers is that the framework is never the bottleneck.
+Run `python benchmarks/isolation.py --base 1f1fce540c` from the repository root
+to measure the cost of copying JSON values against the earlier implementation.
+The script extracts a trusted local revision into a temporary directory with
+`git archive` and loads each version in its own Python interpreter. Use
+`--base HEAD` to compare uncommitted changes with the current commit.
+Requires Python 3.11.4+ for the tar extraction filter.

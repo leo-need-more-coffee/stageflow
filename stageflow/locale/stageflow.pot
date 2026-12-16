@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: StageFlow 0.18.0\n"
+"Project-Id-Version: StageFlow 0.19.0\n"
 "Report-Msgid-Bugs-To: https://github.com/leo-need-more-coffee/stageflow/issues\n"
-"POT-Creation-Date: 2026-12-02 20:09+0000\n"
+"POT-Creation-Date: 2026-12-16 09:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,7 +86,7 @@ msgstr ""
 msgid "Cannot evaluate CEL {expr}: {reason}"
 msgstr ""
 
-#: stageflow/core/context.py:47
+#: stageflow/core/context.py:79
 msgid "Snapshot contains the 'local' scope (pre-0.7.0); the frame is now called 'vars'"
 msgstr ""
 
@@ -258,22 +258,22 @@ msgstr ""
 msgid "{kind} '{name}' not found in registry"
 msgstr ""
 
-#: stageflow/core/session.py:386
+#: stageflow/core/session.py:388
 #, python-brace-format
 msgid "{node}: reserve '{meter}' of stage {stage} is not a number: {value}"
 msgstr ""
 
-#: stageflow/core/session.py:416
+#: stageflow/core/session.py:418
 #, python-brace-format
 msgid "Subpipeline '{name}' not found"
 msgstr ""
 
-#: stageflow/core/session.py:513
+#: stageflow/core/session.py:516
 #, python-brace-format
 msgid "{node}: a wait node cannot be inside a try, map or parallel block"
 msgstr ""
 
-#: stageflow/core/session.py:778
+#: stageflow/core/session.py:784
 msgid "Pipeline is required to restore session"
 msgstr ""
 
@@ -369,7 +369,7 @@ msgstr ""
 msgid "variable vars.{name} references unknown type '{ref}'"
 msgstr ""
 
-#: stageflow/core/typesys.py:423
+#: stageflow/core/typesys.py:432
 #, python-brace-format
 msgid "{where}: {reason}"
 msgstr ""
@@ -437,7 +437,7 @@ msgid "Node '{node}': 'variables' must be an object"
 msgstr ""
 
 #: stageflow/core/nodes/entry.py:94 stageflow/core/nodes/map_block.py:96
-#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:67
+#: stageflow/core/nodes/parallel.py:90 stageflow/core/nodes/stage.py:71
 #: stageflow/core/nodes/subpipeline.py:193 stageflow/core/nodes/try_block.py:142
 #: stageflow/core/nodes/wait.py:69
 #, python-brace-format
@@ -519,7 +519,7 @@ msgstr ""
 msgid "{node}: items '{items}' must be a list, got {got}"
 msgstr ""
 
-#: stageflow/core/nodes/map_block.py:282
+#: stageflow/core/nodes/map_block.py:283
 #, python-brace-format
 msgid "{node}: item {index} did not write '{source}', collected as '{target}'"
 msgstr ""
@@ -554,36 +554,58 @@ msgstr ""
 msgid "{node}: {reason}"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:74
+#: stageflow/core/nodes/stage.py:78
 #, python-brace-format
 msgid "{node}: arguments.{bucket} must be an object or a list"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:78
+#: stageflow/core/nodes/stage.py:82
 #, python-brace-format
 msgid "{node}: outputs must be an object"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:86
+#: stageflow/core/nodes/stage.py:104
+#, python-brace-format
+msgid "{node}: argument '{argument}' is bound more than once"
+msgstr ""
+
+#: stageflow/core/nodes/stage.py:110
+#, python-brace-format
+msgid "{node}: unknown argument '{argument}' of stage {stage} (available: {available})"
+msgstr ""
+
+#: stageflow/core/nodes/stage.py:118
+#, python-brace-format
+msgid ""
+"{node}: argument '{argument}' of stage {stage} expects '{expected}', got literal of "
+"type '{actual}'"
+msgstr ""
+
+#: stageflow/core/nodes/stage.py:125
+#, python-brace-format
+msgid "{node}: required argument '{argument}' of stage {stage} is missing"
+msgstr ""
+
+#: stageflow/core/nodes/stage.py:132
 #, python-brace-format
 msgid ""
 "{node}: the '{scope}' scope level in outputs was removed in 0.7.0 — keys are flat: "
 "{{\"result_field\": \"variable\"}}"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:103
+#: stageflow/core/nodes/stage.py:144
 #, python-brace-format
 msgid "{node}: stage {stage} does not return field '{field}' (available: {available})"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:132
+#: stageflow/core/nodes/stage.py:168
 #, python-brace-format
 msgid ""
 "{node}: argument '{argument}' of stage {stage} expects '{expected}', but "
 "vars.{variable} is declared as '{declared}'"
 msgstr ""
 
-#: stageflow/core/nodes/stage.py:145
+#: stageflow/core/nodes/stage.py:181
 #, python-brace-format
 msgid ""
 "{node}: output '{output}' of stage {stage} has type '{type}', but is written to "

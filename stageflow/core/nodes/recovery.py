@@ -99,4 +99,4 @@ async def run_with_retry(
             delay = retrier.delay_for(attempt - 1)
             if limits.max_delay_seconds is not None:
                 delay = min(delay, limits.max_delay_seconds)
-            await asyncio.sleep(delay)
+            await session.budget.retry_delay(delay)

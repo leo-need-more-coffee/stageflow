@@ -67,7 +67,7 @@ class BaseStage:
     #: Stable across a crash and a `restore(takeover=True)`: the same node,
     #: re-run after a crash, gets the same key. A stage with side effects (a
     #: payment, an email) passes it on so the other side can drop a repeat.
-    #: `"<run id>:<node id>:<n>"`, n counting this node's runs in the run.
+    #: Opaque key including the call path, branch or item, and node visit.
     idempotency_key: str = ""
     #: gettext domain that translates this stage's descriptions. With None,
     #: descriptions are used as written, or as `{locale: text}` mappings.

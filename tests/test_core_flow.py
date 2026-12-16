@@ -222,7 +222,7 @@ class OutputFieldValidationTests(unittest.TestCase):
             "entry": "s",
             "nodes": [
                 {"id": "s", "type": "stage", "stage": stage,
-                 "arguments": {"const": {"value": 1}}, "outputs": outputs, "next": "end"},
+                 "outputs": outputs, "next": "end"},
                 {"id": "end", "type": "terminal", "result": {"status": "ok"}},
             ],
         }).collect_errors()

@@ -216,6 +216,23 @@ class Budget:
         if left is not None and left <= 0:
             raise BudgetExceeded("seconds", self.deadline_seconds, self.busy_seconds)
 
+    async def retry_delay(self, delay: float) -> None:
+        """Backoff consumes busy time. Check again on wakeup in case the
+        event loop resumed the sleeper after the deadline."""
+        left = self.remaining_seconds()
+        if left is None:
+            await asyncio.sleep(delay)
+            return
+        if left > 0:
+            try:
+                async with asyncio.timeout(left) as deadline:
+                    with self.pausable(deadline):
+                        await asyncio.sleep(delay)
+            except TimeoutError:
+                raise BudgetExceeded("seconds", self.deadline_seconds,
+                                     self.busy_seconds) from None
+        self.check_deadline()
+
     def timeout_for(self, wanted: float | None) -> float | None:
         """A stage timeout capped by the time left before the deadline."""
         left = self.remaining_seconds()

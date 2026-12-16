@@ -42,6 +42,27 @@ nothing to notice: a stage that asks for `timeout: 90` in its docstring alone
 runs under the `BaseStage` default of 30 seconds, and the editor is told 30 as
 well.
 
+## Argument checks
+
+```yaml
+arguments:
+  items: {type: list, required: true}
+  label: string
+  "*": any
+```
+
+`Pipeline.validate()` checks the argument names in both `const` and `vars`.
+Here `items` needs a binding, `label` may be omitted and `"*"` accepts extra
+names. Remove `"*"` to catch typos. Stages without declared arguments stay open.
+Only `required: true` makes a binding mandatory, so older stages may still
+supply defaults in Python. A binding can resolve to a missing variable at run time.
+
+Literal types are checked for `string`/`str`, `int`, `float`, `number`, `bool`,
+`object`/`dict` and `list`. Other hints stay descriptive. A CEL key such as
+`items.$` counts as `items` and its result is evaluated at run time. Duplicate
+bindings involving CEL or repeated names in the `vars` list are errors.
+For compatibility a plain `vars.x` still takes precedence over a plain `const.x`.
+
 ## Prose has languages, identifiers do not
 
 Everything in a spec is either an identifier or prose. A name, a type, a

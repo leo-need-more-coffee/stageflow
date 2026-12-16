@@ -6,6 +6,13 @@ diverge independently and the same object can safely be handed to several
 concurrent consumers. The only visibility boundary is `subpipeline`: a child
 starts with a fresh frame and receives data through `inputs`.
 
+A frame copies plain Python lists and dictionaries recursively on writes
+and reads, including snapshots. A stage receives its own copies of JSON
+arguments from both `vars` and `const` on each attempt. To publish changes,
+return a value and bind it in `outputs`. Other Python objects, including
+custom container classes, keep their identity. Treat them as immutable
+or arrange their isolation in application code.
+
 A node's `arguments` are split into buckets: `vars` holds references to frame
 variables, `const` holds literals. Buckets can be mixed in one node; on a name
 collision the variable reference wins over the literal. A `stage` node has no

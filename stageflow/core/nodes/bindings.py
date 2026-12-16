@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from ...exceptions import PipelineDefinitionError, StageOutputError
 from ...i18n import _
-from ..context import Context
+from ..context import Context, copy_json
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..cel import CelEngine
@@ -34,7 +34,7 @@ def resolve_arguments(
         if key.endswith(CEL_SUFFIX):
             kwargs[key[: -len(CEL_SUFFIX)]] = cel.eval(value, ctx, **extra)
         else:
-            kwargs[key] = value
+            kwargs[key] = copy_json(value)
 
     for arg_name, ref in normalize_bucket(arguments.get("vars")).items():
         if arg_name.endswith(CEL_SUFFIX):

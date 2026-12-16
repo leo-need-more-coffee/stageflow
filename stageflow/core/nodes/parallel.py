@@ -99,7 +99,7 @@ class ParallelNode(Node):
             tasks, cancelled = await run_children(
                 session,
                 {
-                    branch["id"]: (lambda entry=branch["entry"]: self._branch(session, entry, ctx))
+                    branch["id"]: (lambda branch=branch: self._branch(session, branch, ctx))
                     for branch in self.branches
                 },
                 self.cancel_on_error,
@@ -137,12 +137,12 @@ class ParallelNode(Node):
 
         return await run_with_retry(self, session, ctx, body)
 
-    @staticmethod
-    async def _branch(session: "Session", entry: str, ctx: Context) -> Context:
+    async def _branch(self, session: "Session", branch: dict, ctx: Context) -> Context:
         """Run one branch while holding a concurrency unit. Extra branches
         wait for a free unit rather than fail."""
         async with session.budget.slot("concurrency"):
-            return await session.run_subgraph(entry, ctx)
+            with session.invocations.branch(self.id, branch["id"]):
+                return await session.run_subgraph(branch["entry"], ctx)
 
     def _merge(
         self,
@@ -172,6 +172,6 @@ class ParallelNode(Node):
         dropped = []
         for branch_id, branch_ctx in branch_contexts.items():
             for key in sorted(branch_ctx.var_names() & baseline_keys):
-                if _differs(branch_ctx.get_var(key), base.get_var(key)):
+                if _differs(branch_ctx._vars[key], base._vars[key]):
                     dropped.append(f"{branch_id}.{key}")
         return sorted(dropped)

@@ -151,7 +151,8 @@ class SuspendTests(unittest.IsolatedAsyncioTestCase):
         turn = {"entry": "t_start", "nodes": [
             {"id": "t_start", "type": "entry", "next": "hear"},
             {"id": "hear", "type": "wait", "input": "message",
-             "outputs": {"text": "text"}, "next": "t_done"},
+             "outputs": {"text": "text"}, "next": "record"},
+            count("record", "turn", "t_done"),
             {"id": "t_done", "type": "terminal", "artifacts": ["text"]},
         ]}
         pipeline = Pipeline.from_dict({"entry": "start", "nodes": [
@@ -170,6 +171,7 @@ class SuspendTests(unittest.IsolatedAsyncioTestCase):
             await session.input("message", {"text": text})
             result = await asyncio.wait_for(session.run(), 1)
         self.assertEqual(result.artifacts, {"text": "bye"})
+        self.assertEqual(len(set(CALLS["turn"])), 3)
         self.assertIsNone(result.waiting)
 
     async def test_the_deadline_of_a_wait_in_a_subpipeline(self):

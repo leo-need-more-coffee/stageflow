@@ -113,12 +113,16 @@ cannot tell a dead process from a slow one.
 
 ## Crashes between waits
 
-With `checkpoint="every_node"` the run is also saved after every node, inside
-subpipelines too, so a crash loses at most the node that was running. That node
-runs again after `restore(takeover=True)` — at least once, not exactly once.
-A stage with side effects should pass its `idempotency_key` to whatever it
-calls (a payment provider, a mail service): the key is the same for the run
-that crashed and the run that repeated it.
+With `checkpoint="every_node"` the run saves progress between nodes, including
+inside subpipelines. A `map`, `parallel` or `try` block commits as one node,
+including any subpipelines it calls. After a crash, `restore(takeover=True)`
+can replay the entire unfinished block.
+
+Pass the opaque `idempotency_key` to services that can deduplicate requests.
+It identifies the run, call path, branch or item index, and node visit. A
+retry or replay of the same operation keeps the key. Use a unique run ID
+and keep item order stable on replay. Finish in-flight runs on the original
+runtime version when upgrading from the old key format.
 
 ```python
 class Charge(BaseStage):

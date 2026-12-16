@@ -118,6 +118,7 @@ class StageContract:
     arguments: dict[str, str | None]
     outputs: dict[str, str | None]
     reserve: dict[str, Any]
+    required_arguments: frozenset[str] = frozenset()
 
 
 def stage_contract(stage_cls: type) -> StageContract:
@@ -129,8 +130,13 @@ def stage_contract(stage_cls: type) -> StageContract:
 @lru_cache(maxsize=None)
 def _contract(stage_cls: type, doc: str | None) -> StageContract:
     raw = _parsed(doc)
+    args = parse_fields(raw.get("arguments"))
     return StageContract(
-        arguments={f.name: f.type for f in parse_fields(raw.get("arguments"))},
+        arguments={f.name: f.type for f in args},
+        # Older specs use bare types even for arguments with runtime defaults.
+        required_arguments=frozenset(
+            f.name for f in args if f.name != "*" and f.extra.get("required") is True
+        ),
         outputs={f.name: f.type for f in parse_fields(raw.get("outputs"))},
         reserve=dict(raw.get("reserve") or {}),
     )
