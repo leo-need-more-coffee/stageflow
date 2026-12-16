@@ -1,5 +1,6 @@
 from .budget import UNLIMITED, Budget, BudgetExceeded, Limits
 from .cel import CelEngine, CelError
+from .compilation import CompiledPipeline
 from .context import Context
 from .debug import RUN, STEP, StepDebugger
 from .durable import (
@@ -77,6 +78,7 @@ __all__ = [
     "MemoryStore",
     "SQLiteStore",
     "Pipeline",
+    "CompiledPipeline",
     "Policy",
     "OPEN",
     "Limits",

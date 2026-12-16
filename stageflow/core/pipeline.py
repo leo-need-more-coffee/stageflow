@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass
 from functools import cache
-from typing import Any, Iterator
+from typing import TYPE_CHECKING, Any, Iterator, Self
 
 from jsonschema import Draft202012Validator as _VALIDATOR
 
@@ -20,10 +20,14 @@ from ..exceptions import (
     TypeDeclarationError,
 )
 from ..i18n import _
+from .cel import CelEngine
 from .migrations import migrate
-from .nodes import EntryNode, Node
+from .nodes import EntryNode, Node, SubPipelineNode
 from .policy import Policy
 from .typesys import TypeSystem
+
+if TYPE_CHECKING:
+    from .compilation import CompiledPipeline
 
 
 #: Maximum number of schema errors listed in one message.
@@ -145,7 +149,7 @@ class Pipeline:
         self.typesystem = typesystem or TypeSystem.empty()
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Pipeline":
+    def from_dict(cls, data: dict) -> Self:
         """Parse a pipeline document. An older format version is upgraded
         first (see `core/migrations.py`); `raw_json` holds the upgraded one."""
         if isinstance(data, dict):
@@ -173,6 +177,37 @@ class Pipeline:
             subpipelines=subpipelines,
             typesystem=typesystem,
         )
+
+    def compile(self) -> "CompiledPipeline":
+        """Prepare a separate, reusable plan from this pipeline's JSON document.
+
+        No policy or execution state is captured. Each session validates the
+        graph under its own policy, including the permission to use cycles.
+        """
+        from .compilation import CompiledPipeline
+
+        return CompiledPipeline._build(self)
+
+    def _new_cel(self) -> CelEngine:
+        return CelEngine()
+
+    def _child_document(self, node: SubPipelineNode) -> dict:
+        if node.subpipeline_id not in self.subpipelines:
+            raise PipelineDefinitionError(
+                _("Subpipeline '{name}' not found", name=node.subpipeline_id)
+            )
+        data = dict(self.subpipelines[node.subpipeline_id])
+        if node.start:
+            data = node.with_start(data)
+        parent_types = self.raw_json.get("types")
+        if parent_types:
+            data.setdefault("types", parent_types)
+        return data
+
+    def _child(self, node: SubPipelineNode) -> "Pipeline":
+        data = self._child_document(node)
+        data.setdefault("subpipelines", self.subpipelines)
+        return Pipeline.from_dict(data)
 
     @staticmethod
     def _check_schema(data: dict, schema: dict, sub_id: str | None = None) -> None:

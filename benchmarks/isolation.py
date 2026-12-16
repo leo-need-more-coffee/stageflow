@@ -39,6 +39,12 @@ def run(directory):
     sys.path.insert(0, str(directory))
     from stageflow.core.context import Context
     from stageflow.core.nodes.bindings import resolve_arguments
+    from stageflow.core.nodes.base import Node
+    from stageflow.core.typesys import TypeSystem
+    from types import SimpleNamespace
+
+    session = SimpleNamespace(pipeline=SimpleNamespace(typesystem=TypeSystem.empty()))
+    node = Node("transfer", expose={"source": "out"})
 
     for count, loops in [(0, 50000), (1, 15000), (32, 500), (1024, 20)]:
         value = 42 if not count else {
@@ -57,7 +63,10 @@ def run(directory):
         def literal():
             return resolve_arguments(const, frame, None)
 
-        for name, operation in [("read + write", roundtrip), ("const", literal)]:
+        def transfer():
+            return node.apply_expose(session, frame)
+
+        for name, operation in [("read + write", roundtrip), ("const", literal), ("expose", transfer)]:
             yield count or "scalar", size, name, *measure(operation, loops)
 
 
@@ -88,11 +97,12 @@ def compare(base):
         print(f"| {count} | {size} | {name} | {old[3]:.2f} → {elapsed:.2f} "
               f"| {old[4]} → {peak} |")
     print("\nRead + write binds one variable and writes it under a new name. "
-          "Const binds one literal. Inputs and the source frame are built before measurement. "
+          "Const binds one literal. Expose transfers an untyped variable inside a frame. "
+          "Inputs and the source frame are built before measurement. "
           "Times are medians of seven warmed batches with GC disabled. "
           "Memory is the median peak of seven single calls under tracemalloc after GC. "
           "This excludes native allocations outside tracemalloc and session overhead. "
-          "The baseline shares mutable values. Absolute costs depend on data shape and hardware.")
+          "Absolute costs depend on data shape and hardware.")
 
 
 if __name__ == "__main__":

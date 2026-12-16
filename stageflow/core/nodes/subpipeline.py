@@ -13,19 +13,25 @@ if TYPE_CHECKING:  # pragma: no cover
     from ..session import Session
 
 
-def _waits(subpipelines: dict, name: str, seen: set[str]) -> bool:
-    """Whether the subpipeline, or one it calls, has a wait node."""
-    if name in seen or not isinstance(subpipelines.get(name), dict):
-        return False
-    seen.add(name)
-    for node in subpipelines[name].get("nodes") or []:
-        if not isinstance(node, dict):
+def _waits(subpipelines: dict, name: str) -> bool:
+    """Follow calls once per definition and namespace, including back edges."""
+    pending = [(subpipelines, name)]
+    seen = set()
+    while pending:
+        namespace, target = pending.pop()
+        key = (id(namespace), target)
+        graph = namespace.get(target)
+        if key in seen or not isinstance(graph, dict):
             continue
-        if node.get("type") == "wait":
-            return True
-        if node.get("type") == "subpipeline" and _waits(
-                subpipelines, node.get("subpipeline_id"), seen):
-            return True
+        seen.add(key)
+        local = graph.get("subpipelines", namespace)
+        for node in graph.get("nodes") or []:
+            if not isinstance(node, dict):
+                continue
+            if node.get("type") == "wait":
+                return True
+            if node.get("type") == "subpipeline":
+                pending.append((local, node.get("subpipeline_id")))
     return False
 
 
@@ -174,7 +180,7 @@ class SubPipelineNode(Node):
                 _("{node}: subpipeline '{name}' not found",
                   node=self.id, name=self.subpipeline_id)
             )
-        elif _waits(pipeline.subpipelines, self.subpipeline_id, set()):
+        elif _waits(pipeline.subpipelines, self.subpipeline_id):
             for block in pipeline.nodes:
                 if self.id in block.enclosed(pipeline):
                     errors.append(
@@ -199,7 +205,7 @@ class SubPipelineNode(Node):
         async def body() -> tuple[Node | None, Context]:
             child_ctx = Context()
             for child_name, parent_name in self.inputs.items():
-                child_ctx = child_ctx.with_var(child_name, ctx.get_var(parent_name))
+                child_ctx = child_ctx._with_owned(child_name, ctx._vars.get(parent_name))
 
             child_result = await session.run_subpipeline(self, child_ctx)
 

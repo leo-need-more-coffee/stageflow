@@ -45,7 +45,8 @@ class FrameIsolationTests(unittest.IsolatedAsyncioTestCase):
         pipeline.validate()
         first = await Session(id="one", pipeline=pipeline).run()
         second = await Session(id="two", pipeline=pipeline).run()
-        for result in (first, second):
+        plan = pipeline.compile()
+        for result in (first, second, await plan.run("three"), await plan.run("four")):
             self.assertEqual(result.artifacts["data"], {"items": []})
             for label in ("a", "b"):
                 self.assertEqual(result.artifacts[label], [{"items": [label]}, [label]])
@@ -74,3 +75,31 @@ class FrameIsolationTests(unittest.IsolatedAsyncioTestCase):
         ]})
         await Session("retry", graph).run()
         self.assertEqual(seen, [(0, 0), (0, 0)])
+
+    def test_copies_preserve_internal_aliases_and_cycles(self):
+        items = []
+        root = {"first": items, "second": items}
+        items.append(root)
+        ctx = Context({"root": root})
+        result = ctx.get_var("root")
+        self.assertIsNot(result["first"], items)
+        self.assertIs(result["first"], result["second"])
+        self.assertIs(result["first"][0], result)
+
+    async def test_parallel_expose_shares_internally_but_reads_are_independent(self):
+        first, second = branch("a"), branch("b")
+        first["expose"] = {"data": "alias"}
+        pipeline = Pipeline.from_dict({"nodes": [
+            {"id": "e", "type": "entry", "variables": {"data": {"items": []}}, "next": "p"},
+            {"id": "p", "type": "parallel", "branches": ["a", "b"], "next": "d"},
+            first, second,
+            {"id": "d", "type": "terminal", "result": {}, "artifacts": ["data", "alias"]},
+        ]})
+        pipeline.validate()
+        result = await Session("shared", pipeline).run()
+        frame = result.context
+        self.assertIs(frame._vars["data"], frame._vars["alias"])
+        for values in (frame.vars, frame.to_dict()["vars"], result.artifacts):
+            values["alias"]["items"].append(1)
+            self.assertEqual(values["data"]["items"], [])
+        self.assertEqual(frame.get_var("alias")["items"], [])

@@ -75,15 +75,15 @@ class MyTests(unittest.IsolatedAsyncioTestCase):
 
 ```bash
 pip install -e ".[test]"
-python -m unittest discover -s tests          # ~615 tests, ~20 s
+python -m unittest discover -s tests
 ```
 
 | kind | where | what it checks |
 |---|---|---|
 | unit | `tests/test_unit_*.py` | one class at a time, against a stub session (`tests/_support.py`) |
 | integration | `tests/test_integration_*.py` | the walker, the debugger, errors and observability together |
-| system | `tests/test_system_*.py` | a whole application (`fixtures/approval/`) and a corpus of 26 involved pipelines (`fixtures/corpus/`) |
-| property | `tests/test_property.py` | Hypothesis generates graphs and documents; invariants must hold for all of them |
+| system | `tests/test_system_*.py` | a whole application (`fixtures/approval/`) and the pipeline corpus in both ordinary and compiled modes (`fixtures/corpus/`) |
+| property | `tests/test_property.py`, `tests/test_composed_properties.py` | Hypothesis varies graphs, documents, task schedules and budgets to check invariants |
 
 ### Coverage
 

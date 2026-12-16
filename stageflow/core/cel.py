@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Iterable
 
 from ..exceptions import ExpressionError
 from ..i18n import _
@@ -36,6 +36,24 @@ class CelEngine:
                 _("No CEL backend found. Install "
                   "'common-expression-language' (recommended) or 'cel-python'.")
             )
+
+    def _prepare(self, expressions: Iterable[str]) -> None:
+        """Only native programs are shared. The celpy fallback stays session-local."""
+        for expr in expressions:
+            if _BACKEND != "cel" or not isinstance(expr, str):
+                continue
+            try:
+                self._program(expr)
+            except ExpressionError:
+                # The expression may never run or a try may handle the error.
+                # Preserve the failure at its original evaluation site.
+                pass
+
+    def _fork(self) -> "CelEngine":
+        """Share prepared programs, keeping each session's cache independent."""
+        engine = CelEngine()
+        engine._compiled.update(self._compiled)
+        return engine
 
     @property
     def backend(self) -> str:

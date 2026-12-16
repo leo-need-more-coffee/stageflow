@@ -34,6 +34,7 @@ class EntryNode(Node):
     ):
         super().__init__(id, **common)
         self.variables = variables or {}
+        self._seeds: tuple[tuple[str, bool, Any], ...] | None = None
         self.next = next
 
     @classmethod
@@ -51,7 +52,8 @@ class EntryNode(Node):
         cel: "CelEngine",
         types: "TypeSystem | None" = None,
     ) -> Context:
-        for name, is_cel, spec in self.seed_plan():
+        plan = self._seeds if self._seeds is not None else self.seed_plan()
+        for name, is_cel, spec in plan:
             if ctx.has_var(name):
                 continue
             value = cel.eval(spec, ctx) if is_cel else spec

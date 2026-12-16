@@ -76,15 +76,15 @@ class MyTests(unittest.IsolatedAsyncioTestCase):
 
 ```bash
 pip install -e ".[test]"
-python -m unittest discover -s tests          # ~615 тестов, ~20 с
+python -m unittest discover -s tests
 ```
 
 | вид | где | что проверяет |
 |---|---|---|
 | модульные | `tests/test_unit_*.py` | по одному классу, с заглушкой вместо сессии (`tests/_support.py`) |
 | интеграционные | `tests/test_integration_*.py` | обход графа, отладчик, ошибки и наблюдаемость вместе |
-| системные | `tests/test_system_*.py` | целое приложение (`fixtures/approval/`) и корпус из 26 замысловатых пайплайнов (`fixtures/corpus/`) |
-| property-based | `tests/test_property.py` | Hypothesis генерирует графы и документы; инварианты должны выполняться для всех |
+| системные | `tests/test_system_*.py` | целое приложение (`fixtures/approval/`) и корпус сценариев в обычном и подготовленном режимах (`fixtures/corpus/`) |
+| property-based | `tests/test_property.py`, `tests/test_composed_properties.py` | Hypothesis генерирует графы, документы, расписания и лимиты для проверки инвариантов |
 
 ### Покрытие
 

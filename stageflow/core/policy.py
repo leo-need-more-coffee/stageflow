@@ -186,23 +186,41 @@ def _shortest_run(pipeline) -> int | None:
 
 
 def _subpipeline_depth(pipeline) -> int:
-    """How deeply subpipelines nest (the root is 0)."""
+    """Longest static call chain (root depth 0), ignoring recursive back edges.
 
-    def depth_of(graph: dict, seen: frozenset[str]) -> int:
-        declared = graph.get("subpipelines") or {}
-        best = 0
-        for node in graph.get("nodes") or []:
-            if node.get("type") != "subpipeline":
-                continue
-            child_id = node.get("subpipeline_id")
-            if child_id in seen:
-                continue  # self-reference; reported elsewhere
-            child = declared.get(child_id)
-            inner = 1 if child is None else 1 + depth_of(
-                {**child, "subpipelines": {**declared, **(child.get("subpipelines") or {})}},
-                seen | {child_id},
-            )
-            best = max(best, inner)
-        return best
-
-    return depth_of(pipeline.raw_json, frozenset())
+    Postorder DFS computes each declaration once, including shared descendants
+    of a diamond. On recursive graphs this gives a lower bound. The depth
+    gauge still checks every actual call.
+    """
+    root = pipeline.raw_json
+    root_key = (id(root), None)
+    stack = [(root_key, root.get("subpipelines") or {}, iter(root.get("nodes") or []))]
+    active = {root_key}
+    depths = {root_key: 0}
+    while stack:
+        key, scope, nodes = stack[-1]
+        node = next(nodes, None)
+        if node is None:
+            stack.pop()
+            active.remove(key)
+            if stack:
+                parent = stack[-1][0]
+                depths[parent] = max(depths[parent], 1 + depths[key])
+            continue
+        if node.get("type") != "subpipeline":
+            continue
+        name = node.get("subpipeline_id")
+        child_key = (id(scope), name)
+        if child_key in active:
+            continue
+        child = scope.get(name)
+        if child is None or child_key in depths:
+            depths[key] = max(depths[key], 1 + depths.get(child_key, 0))
+            continue
+        # Session.run_subpipeline inherits only when the field is absent.
+        # An explicit local scope, even an empty one, replaces the parent.
+        child_scope = child.get("subpipelines", scope)
+        active.add(child_key)
+        depths[child_key] = 0
+        stack.append((child_key, child_scope, iter(child.get("nodes") or [])))
+    return depths[root_key]

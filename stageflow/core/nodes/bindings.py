@@ -25,6 +25,31 @@ def normalize_bucket(bucket: Any) -> dict[str, str]:
     )
 
 
+ArgumentPlan = tuple[tuple[str, str, Any], ...]
+
+
+def argument_plan(arguments: dict) -> ArgumentPlan:
+    """Preserve evaluation order, including vars overriding constants."""
+    return tuple(
+        (key.removesuffix(CEL_SUFFIX), "cel" if key.endswith(CEL_SUFFIX) else kind, source)
+        for kind, bucket in (("const", arguments.get("const") or {}),
+                             ("vars", normalize_bucket(arguments.get("vars"))))
+        for key, source in bucket.items()
+    )
+
+
+def bind_plan(plan: ArgumentPlan, ctx: Context, cel: "CelEngine") -> dict[str, Any]:
+    args = {}
+    for name, kind, source in plan:
+        if kind == "cel":
+            args[name] = cel.eval(source, ctx)
+        elif kind == "vars":
+            args[name] = ctx.get_var(source)
+        else:
+            args[name] = copy_json(source)
+    return args
+
+
 def resolve_arguments(
     arguments: dict, ctx: Context, cel: "CelEngine", **extra: Any
 ) -> dict[str, Any]:

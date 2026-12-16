@@ -8,7 +8,7 @@ from ..context import Context
 from ..spec import StageContract, stage_contract
 from ..stage import BaseStage, get_stage
 from .base import Node, register_node
-from .bindings import CEL_SUFFIX, apply_outputs, normalize_bucket, resolve_arguments
+from .bindings import ArgumentPlan, CEL_SUFFIX, apply_outputs, bind_plan, normalize_bucket, resolve_arguments
 from .recovery import run_with_retry
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -33,6 +33,7 @@ class StageNode(Node):
         super().__init__(id, **common)
         self.stage = stage
         self.arguments = arguments or {}
+        self._bindings: ArgumentPlan | None = None
         self.outputs = outputs or {}
         self.consume = consume or []
         self.next = next
@@ -187,7 +188,8 @@ class StageNode(Node):
 
     async def execute(self, session: "Session", ctx: Context) -> tuple[Node | None, Context]:
         async def body() -> tuple[Node | None, Context]:
-            kwargs = resolve_arguments(self.arguments, ctx, session.cel)
+            kwargs = (bind_plan(self._bindings, ctx, session.cel) if self._bindings is not None
+                      else resolve_arguments(self.arguments, ctx, session.cel))
             result = await session.run_stage(self, kwargs)
 
             new_ctx = apply_outputs(

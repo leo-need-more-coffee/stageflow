@@ -160,7 +160,7 @@ class ParallelNode(Node):
                           node=self.id, first=owner[key], second=branch_id, name=key)
                     )
                 owner[key] = branch_id
-                merged = merged.with_var(key, branch_ctx.get_var(key))
+                merged = merged._with_owned(key, branch_ctx._vars[key])
         return merged
 
     @staticmethod

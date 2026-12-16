@@ -24,6 +24,7 @@ from pathlib import Path
 
 from stageflow import (
     BaseStage,
+    CompiledPipeline,
     Context,
     InputSpec,
     Limits,
@@ -137,7 +138,7 @@ def policy_of(spec: dict | None) -> Policy | None:
     )
 
 
-async def execute(pipeline: Pipeline, run: dict, policy: Policy | None):
+async def execute(pipeline: Pipeline | CompiledPipeline, run: dict, policy: Policy | None):
     if run.get("durable"):
         return await execute_durably(pipeline, run, policy)
     session = Session(id="corpus", pipeline=pipeline,
@@ -154,7 +155,7 @@ async def execute(pipeline: Pipeline, run: dict, policy: Policy | None):
     return await asyncio.wait_for(task, RUN_TIMEOUT)
 
 
-async def execute_durably(pipeline: Pipeline, run: dict, policy: Policy | None):
+async def execute_durably(pipeline: Pipeline | CompiledPipeline, run: dict, policy: Policy | None):
     """The run with a store: every time it stops at a wait, it is restored
     as a new session (as in another process) and given the next input."""
     store = MemoryStore()
@@ -183,14 +184,15 @@ class CorpusTests(unittest.TestCase):
         found = cases()
         self.assertTrue(found, f"no cases in {CORPUS}")
         for name, case in found:
-            for run in case["runs"]:
-                with self.subTest(case=name, run=run["name"]):
-                    self.check_run(case, run)
+            parsed = Pipeline.from_dict(case["pipeline"])
+            for graph in (parsed, parsed.compile()):
+                for run in case["runs"]:
+                    with self.subTest(case=name, run=run["name"], graph=type(graph).__name__):
+                        self.check_run(graph, run)
 
-    def check_run(self, case: dict, run: dict) -> None:
+    def check_run(self, pipeline: Pipeline | CompiledPipeline, run: dict) -> None:
         expect = run["expect"]
         policy = policy_of(run.get("policy"))
-        pipeline = Pipeline.from_dict(case["pipeline"])
 
         if "invalid" in expect:
             with self.assertRaises(PipelineValidationError) as caught:

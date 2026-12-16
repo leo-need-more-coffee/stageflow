@@ -7,22 +7,13 @@ from collections import deque
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Callable
 
-from ..exceptions import PipelineDefinitionError, StageContractError
+from ..exceptions import PipelineDefinitionError
 from ..i18n import _
+from . import checkpoints, stage_execution
 from .budget import Budget, BudgetExceeded, Limits
-from .cel import CelEngine
-from .context import Context
-from .durable import (
-    FAILED,
-    FINISHED,
-    RUNNING,
-    WAITING,
-    Checkpoint,
-    CheckpointConflict,
-    CheckpointError,
-    CheckpointStore,
-    RunSuspended,
-)
+from .compilation import CompiledPipeline
+from .context import Context, copy_json
+from .durable import CheckpointStore, RunSuspended
 from .event import Event
 from .inputs import InputHub
 from .instrument import Instrument
@@ -30,7 +21,6 @@ from .invocation import Invocations
 from .nodes import Node, StageNode, TerminalNode
 from .pipeline import Pipeline
 from .policy import OPEN, Policy
-from .spec import stage_contract
 
 if TYPE_CHECKING:  # pragma: no cover
     from .debug import StepDebugger
@@ -42,8 +32,6 @@ CHECKPOINT_MODES = ("wait", "every_node")
 EventHandler = Callable[[Event], None]
 
 _STOPPED_RESULT = {"result": "stopped"}
-
-_NO_FRAME = Context()
 
 
 def _running_in(loop: asyncio.AbstractEventLoop) -> bool:
@@ -112,7 +100,7 @@ class Session:
     def __init__(
         self,
         id: str,
-        pipeline: Pipeline,
+        pipeline: Pipeline | CompiledPipeline,
         context: Context | None = None,
         event_handler: EventHandler | None = None,
         debugger: "StepDebugger | None" = None,
@@ -136,11 +124,13 @@ class Session:
         # A subpipeline's child session shares the parent's budget and lets
         # BudgetExceeded propagate instead of turning it into a result.
         self._owns_budget = reports_budget
+        if isinstance(pipeline, CompiledPipeline):
+            pipeline = pipeline._root
         pipeline.validate(self.policy)
         self.id = id
         self.pipeline = pipeline
         self.context = context or Context()
-        self.cel = CelEngine()
+        self.cel = pipeline._new_cel()
         self._event_handler: EventHandler = event_handler or (lambda event: None)
         self.debugger = debugger
         #: Tracing/metrics/logging hooks (see `core/instrument.py`). Optional.
@@ -190,7 +180,7 @@ class Session:
         self._child: Session | None = None
         #: The node of the parent's graph that called this session.
         self._call_node: str | None = None
-        #: A saved subpipeline call (see `_call_state`) to continue instead of
+        #: A saved subpipeline call (see `checkpoints`) to continue instead of
         #: starting it afresh, the next time its node runs.
         self._resume_call: dict | None = None
 
@@ -337,95 +327,10 @@ class Session:
         self.budget.observe("frame_bytes", size)
 
     async def run_stage(self, node: StageNode, kwargs: dict) -> dict:
-        self.policy.check_stage(node.stage, node.id)
-        stage_cls = node.get_stage_class()
-
-        # Reserve before running: refuse a stage that cannot be paid for
-        # rather than cut it off halfway through.
-        reserved = self._reservation(stage_cls, kwargs, node)
-        over = self.budget.affordable(reserved)
-        if over is not None:
-            raise BudgetExceeded(*over)
-        self.budget.charge_all(reserved)
-
-        stage = stage_cls(stage_id=node.id, arguments=kwargs, session=self)
-        stage.idempotency_key = self.invocations.stage_key(node.id)
-        self.emit_node_event("stage_started", node, {"stage": node.stage})
-        try:
-            await self._run_stage_body(stage)
-        except asyncio.TimeoutError:
-            # A timeout caused by the session deadline is reported as
-            # BudgetExceeded, not as the stage's own timeout.
-            self.budget.check_deadline()
-            self.emit_node_event("stage_timeout", node, {"stage": node.stage})
-            raise
-        except Exception as exc:  # noqa: BLE001
-            self.emit_node_event("stage_failed", node, {"stage": node.stage, "error": str(exc)})
-            raise
-        finally:
-            # Charged meters replace the reserved amounts. Meters the stage
-            # did not charge stay as reserved, even if the stage failed.
-            self._settle(reserved, stage.charged, node)
-        self.emit_node_event("stage_completed", node, {"stage": node.stage})
-        return stage.collected_outputs
-
-    def _reservation(self, stage_cls, kwargs: dict, node: StageNode) -> dict[str, float]:
-        """Evaluate the stage's `reserve` spec. Skipped when nothing is limited."""
-        if self.budget.limits.unlimited:
-            return {}
-        declared = stage_contract(stage_cls).reserve
-        if not declared:
-            return {}
-        amounts: dict[str, float] = {}
-        for meter, spec in declared.items():
-            # `reserve` expressions see `args` only (see docs/limits.md).
-            value = (self.cel.eval(spec, _NO_FRAME, args=kwargs)
-                     if isinstance(spec, str) else spec)
-            try:
-                amounts[meter] = float(value)
-            except (TypeError, ValueError):
-                raise StageContractError(
-                    _("{node}: reserve '{meter}' of stage {stage} "
-                      "is not a number: {value}",
-                      node=node.id, meter=meter, stage=node.stage, value=repr(value))
-                ) from None
-        return amounts
-
-    def _settle(self, reserved: dict, charged: dict, node: StageNode) -> None:
-        if not charged:
-            return
-        for meter, amount in charged.items():
-            self.budget.charge(meter, amount - reserved.get(meter, 0.0))
-        self.emit_node_event("stage_charged", node, {"stage": node.stage, **charged})
-
-    async def _run_stage_body(self, stage) -> None:
-        """Run the stage under its timeout, measured in busy time.
-
-        The timeout is paused while the session is idle (waiting for input),
-        see `Budget.pausable`. The stage runs in the current task.
-        """
-        timeout = self.budget.timeout_for(stage.timeout)
-        if timeout is None:
-            await stage.run()
-            return
-        async with asyncio.timeout(timeout) as deadline:
-            with self.budget.pausable(deadline):
-                await stage.run()
+        return await stage_execution.run_stage(self, node, kwargs)
 
     async def run_subpipeline(self, node, child_ctx: Context) -> SessionResult:
-        if node.subpipeline_id not in self.pipeline.subpipelines:
-            raise PipelineDefinitionError(
-                _("Subpipeline '{name}' not found", name=node.subpipeline_id)
-            )
-
-        data = dict(self.pipeline.subpipelines[node.subpipeline_id])
-        data.setdefault("subpipelines", self.pipeline.subpipelines)
-        if node.start:
-            data = node.with_start(data)
-        parent_types = self.pipeline.raw_json.get("types")
-        if parent_types:
-            data.setdefault("types", parent_types)
-        child_pipeline = Pipeline.from_dict(data)
+        child_pipeline = self.pipeline._child(node)
 
         def proxy_event(event: Event) -> None:
             self.emit(
@@ -456,7 +361,7 @@ class Session:
         # a wait wherever it is.
         child.inputs = self.inputs
         if saved:
-            child._load_call_state(saved)
+            checkpoints.load_call_state(child, saved)
         self._child = child
         try:
             with self.budget.gauge("depth"):
@@ -509,7 +414,7 @@ class Session:
         timeout has passed. With a store and no input yet, saves the run
         instead of waiting (raises `RunSuspended`, which `run` turns into a
         `{"status": "waiting"}` result)."""
-        if any(s._nesting for s in self._stack()):
+        if any(s._nesting for s in checkpoints.stack(self)):
             # Validation refuses this; a graph built in Python may not have
             # been validated.
             raise PipelineDefinitionError(
@@ -526,7 +431,7 @@ class Session:
 
         entry = self.inputs.take(node.input)
         if entry is None and (deadline is None or now < deadline):
-            if self._root.store is not None:
+            if checkpoints.root(self).store is not None:
                 raise RunSuspended(node.id, node.input, deadline)
             entry = await self.wait_input(
                 node.input, timeout=None if deadline is None else deadline - now)
@@ -534,92 +439,12 @@ class Session:
         del self._waits[node.id]
         return entry
 
-    @property
-    def _root(self) -> "Session":
-        """The session of the main graph: the one with the store."""
-        session = self
-        while session._parent is not None:
-            session = session._parent
-        return session
-
-    def _stack(self) -> list["Session"]:
-        """This session and the ones that called it, innermost first."""
-        stack, session = [], self
-        while session is not None:
-            stack.append(session)
-            session = session._parent
-        return stack
-
-    def _call_state(self) -> dict:
-        """Where this subpipeline session is, for the parent's checkpoint.
-        The inputs, the meters and the pipeline belong to the main session."""
-        return {
-            "node": self._call_node,
-            "current_node_id": self._current_node_id,
-            "context": self.context.to_dict(),
-            "artifacts": dict(self.artifacts),
-            "waits": dict(self._waits),
-            "node_starts": dict(self.invocations.root.starts),
-            "call": self._child._call_state() if self._child is not None else self._resume_call,
-        }
-
-    def _load_call_state(self, saved: dict) -> None:
-        self._current_node_id = saved.get("current_node_id")
-        self.artifacts = dict(saved.get("artifacts") or {})
-        self._waits = dict(saved.get("waits") or {})
-        self.invocations.root.starts = dict(saved.get("node_starts") or {})
-        self._resume_call = saved.get("call")
-
-    # ------------------------------------------------------------ durability
-
-    async def _save(self, state: str) -> None:
-        deadline = self._suspended.deadline if state == WAITING and self._suspended else None
-        checkpoint = Checkpoint(run_id=self.id, version=0, state=state,
-                                snapshot=self.snapshot(history=False), deadline=deadline)
-        stored = await self.store.save(checkpoint, expected=self._version)
-        self._version = stored.version
-
-    async def _claim(self) -> None:
-        """Mark the run as running in the store before doing anything, so that
-        a second process resuming it at the same time fails here."""
-        if self._version is None:
-            await self._save(RUNNING)  # a new run: its id must be free
-            return
-        current = await self.store.load(self.id)
-        if current is None:
-            raise CheckpointError(f"run '{self.id}' is not in the store")
-        if current.version != self._version:
-            raise CheckpointConflict(
-                f"run '{self.id}' changed since it was restored "
-                f"(version {self._version}, now {current.version})")
-        if current.state in (FINISHED, FAILED):
-            raise CheckpointError(f"run '{self.id}' is already {current.state}")
-        if current.state == RUNNING and not self._takeover:
-            raise CheckpointConflict(
-                f"run '{self.id}' is running elsewhere; restore it with "
-                f"takeover=True if that process is gone")
-        await self._save(RUNNING)
-
-    async def _durable_run(self) -> SessionResult:
-        if self.store is None:
-            return await self._run()
-        await self._claim()
-        try:
-            result = await self._run()
-        except Exception:
-            await self._save(FAILED)
-            raise
-        # BaseExceptions (a cancelled run, an interpreter shutting down) leave
-        # the run marked as running: `restore(takeover=True)` picks it up.
-        await self._save(WAITING if self._suspended else FINISHED)
-        return result
-
     def finish(self, node: TerminalNode, ctx: Context) -> None:
         # Two parallel branches may both reach a terminal; the first one wins.
         if self.finished:
             return
         self.artifacts = {name: ctx.get_var(name) for name in node.artifacts}
-        self.result = node.result
+        self.result = copy_json(node.result)
         self.terminal = node.id
         self.finished = True
         self.emit_node_event("session_terminated", node, {"artifacts": sorted(self.artifacts)})
@@ -629,9 +454,9 @@ class Session:
         yet: then the run is saved and the result is `{"status": "waiting"}`
         (see `SessionResult.waiting` and `restore`)."""
         if self.instrument is None:
-            return await self._durable_run()
+            return await checkpoints.run(self)
         with self.instrument.session(self):
-            return await self._durable_run()
+            return await checkpoints.run(self)
 
     async def _run(self) -> SessionResult:
         self.pipeline.typesystem.check_context(self.context, f"session '{self.id}'")
@@ -671,7 +496,7 @@ class Session:
         except RunSuspended as suspended:
             if self._parent is not None:
                 # A wait in a subpipeline: the main session saves the run,
-                # this session's state included (see `_call_state`).
+                # this session's state included (see `checkpoints`).
                 raise
             # Saved at a wait node: the run goes on from there in `restore`.
             self._suspended = suspended
@@ -711,15 +536,8 @@ class Session:
             node, ctx = await self.execute_node(node, ctx)
             # Keep the current frame so that a snapshot resumes from it.
             self.context = ctx
-            if self.checkpoint == "every_node" and self._root.store is not None \
-                    and node is not None and not self.finished and not any(
-                        s._nesting for s in self._stack()):
-                # A child inside a block cannot checkpoint a single branch:
-                # only the enclosing block can commit its complete result.
-                # Saved between nodes, in a subpipeline too: after a crash
-                # the run goes on from the next one (`restore(takeover=True)`).
-                self._current_node_id = node.id
-                await self._root._save(RUNNING)
+            if self.checkpoint == "every_node" and node is not None and not self.finished:
+                await checkpoints.between_nodes(self, node.id)
 
     def _try_skip(self, node: Node) -> bool:
         if not (self._skip_requested and isinstance(node, StageNode)):
@@ -735,34 +553,13 @@ class Session:
         """The session as JSON-able data, for `from_snapshot`. A checkpoint
         leaves out the event history (`history=False`): it can be megabytes,
         and the run does not need it to go on."""
-        return {
-            "session_id": self.id,
-            "current_node_id": self._current_node_id,
-            "result": self.result,
-            "artifacts": dict(self.artifacts),
-            "context": self.context.to_dict(),
-            "event_history": ([event.to_dict() for event in self.event_history]
-                              if history else []),
-            "input_history": list(self.inputs.history),
-            "pending_inputs": {k: list(v) for k, v in self.inputs.pending.items()},
-            "waits": dict(self._waits),
-            "waiting": self._suspended.as_result() if self._suspended else None,
-            # The subpipeline the run is inside, when it stopped in one.
-            "call": self._child._call_state() if self._child is not None else self._resume_call,
-            "node_starts": dict(self.invocations.root.starts),
-            "stopped": self.stopped,
-            "paused": self.paused,
-            "skip_requested": self._skip_requested,
-            "pipeline": self.pipeline.raw_json,
-            # Spent meters, so that a restored session continues from them.
-            "meters": self.budget.report(),
-        }
+        return checkpoints.snapshot(self, history)
 
     @classmethod
     def from_snapshot(
         cls,
         snapshot: dict,
-        pipeline: Pipeline | None = None,
+        pipeline: Pipeline | CompiledPipeline | None = None,
         event_handler: EventHandler | None = None,
         *,
         policy: Policy,
@@ -796,25 +593,7 @@ class Session:
             store=store,
             checkpoint=checkpoint,
         )
-        session.budget.restore(snapshot.get("meters"))
-        session._current_node_id = snapshot.get("current_node_id")
-        session.result = snapshot.get("result")
-        session.artifacts = snapshot.get("artifacts", {})
-        session.inputs.history.extend(snapshot.get("input_history", []))
-        for type_, entries in (snapshot.get("pending_inputs") or {}).items():
-            session.inputs.pending.setdefault(type_, []).extend(entries)
-        session._waits = dict(snapshot.get("waits") or {})
-        session.invocations.root.starts = dict(snapshot.get("node_starts") or {})
-        session._resume_call = snapshot.get("call")
-        session.event_history = deque(
-            (Event.from_dict(e) for e in snapshot.get("event_history", [])),
-            maxlen=EVENT_HISTORY,
-        )
-        session._skip_requested = snapshot.get("skip_requested", False)
-        if snapshot.get("stopped", False):
-            session._stop_requested.set()
-        if snapshot.get("paused", False):
-            session._running.clear()
+        checkpoints.load_snapshot(session, snapshot)
         return session
 
     @classmethod
@@ -845,19 +624,10 @@ class Session:
         the run started with, stored in the checkpoint: editing a pipeline
         does not change runs already under way.
         """
-        saved = await store.load(run_id)
-        if saved is None:
-            raise CheckpointError(f"run '{run_id}' is not in the store")
-        if saved.state in (FINISHED, FAILED):
-            raise CheckpointError(f"run '{run_id}' is already {saved.state}")
+        saved = await checkpoints.load(store, run_id)
         session = cls.from_snapshot(
             saved.snapshot, event_handler=event_handler, policy=policy, limits=limits,
             instrument=instrument, store=store, checkpoint=checkpoint,
         )
-        session._version = saved.version
-        session._takeover = takeover
-        if saved.state == WAITING:
-            session.result = None  # "waiting" was the answer of the last run
-        session.emit(Event(type="session_restored", session_id=run_id,
-                           payload={"state": saved.state, "version": saved.version}))
+        checkpoints.restored(session, saved, takeover)
         return session

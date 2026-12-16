@@ -10,22 +10,21 @@ from ..i18n import _
 
 def copy_json(value: Any, memo: dict[int, Any] | None = None) -> Any:
     """Detach JSON containers without invoking copy hooks on host objects."""
-    if type(value) not in (dict, list):
+    if type(value) is not list and type(value) is not dict:
         return value
     if memo is None:
         memo = {}
-    elif id(value) in memo:
-        return memo[id(value)]
-    if type(value) is list:
-        items: list = []
-        memo[id(value)] = items
-        items.extend(copy_json(item, memo) for item in value)
-        return items
-    fields: dict = {}
-    memo[id(value)] = fields
-    for name, item in value.items():
-        fields[name] = copy_json(item, memo)
-    return fields
+    key = id(value)
+    if key in memo:
+        return memo[key]
+
+    # Bulk-copy scalar slots in C. Only containers require a recursive call.
+    result = memo[key] = value.copy()
+    entries = enumerate(value) if type(value) is list else value.items()
+    for name, item in entries:
+        if type(item) is list or type(item) is dict:
+            result[name] = copy_json(item, memo)
+    return result
 
 
 class Context:
@@ -60,6 +59,10 @@ class Context:
 
     def with_var(self, name: str, value: Any) -> "Context":
         return self._from_owned(self._vars.set(name, copy_json(value)))
+
+    def _with_owned(self, name: str, value: Any) -> "Context":
+        """Internal transfer only. The value must belong exclusively to frames."""
+        return self._from_owned(self._vars.set(name, value))
 
     def without_var(self, name: str) -> "Context":
         if name not in self._vars:

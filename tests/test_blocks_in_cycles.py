@@ -65,7 +65,10 @@ class RunTests(unittest.IsolatedAsyncioTestCase):
     async def run_looped(self, block, body, artifacts=(), variables=None):
         pipeline = looped(block, body, artifacts=artifacts)
         pipeline.validate(LOOPS)
-        return await Session(id="c", pipeline=pipeline, policy=LOOPS).run()
+        normal = await Session(id="c", pipeline=pipeline, policy=LOOPS).run()
+        compiled = await pipeline.compile().run("c", policy=LOOPS)
+        self.assertEqual(normal.artifacts, compiled.artifacts)
+        return normal
 
     async def test_a_map_on_a_cycle_runs_its_body_every_round(self):
         result = await self.run_looped(MAP, [COPY], artifacts=["outs"])
@@ -76,6 +79,8 @@ class RunTests(unittest.IsolatedAsyncioTestCase):
         pipeline.raw_json["nodes"][0]["variables"]["caught"] = 0
         pipeline = Pipeline.from_dict(pipeline.raw_json)
         result = await Session(id="t", pipeline=pipeline, policy=LOOPS).run()
+        compiled = await pipeline.compile().run("t", policy=LOOPS)
+        self.assertEqual(result.artifacts, compiled.artifacts)
         self.assertEqual(result.artifacts, {"n": 2, "caught": 2})
 
     async def test_a_parallel_on_a_cycle_runs_its_branches(self):

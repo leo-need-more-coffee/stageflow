@@ -114,9 +114,9 @@ class Node:
     def apply_expose(self, session: "Session", ctx: Context) -> Context:
         types = session.pipeline.typesystem
         for src, dst in self.expose.items():
-            value = ctx.get_var(src)
-            types.check_write(dst, value, self.id)
-            ctx = ctx.with_var(dst, value)
+            if types.declared(dst) is not None:
+                types.check_write(dst, ctx.get_var(src), self.id)
+            ctx = ctx._with_owned(dst, ctx._vars.get(src))
         return ctx
 
     def _goto(self, session: "Session", node_id: str | None) -> "Node | None":

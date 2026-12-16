@@ -285,6 +285,10 @@ class MapNode(Node):
                           node=self.id, index=index, source=src, target=dst)
                     )
                 values.append(frame.get_var(src))
-            types.check_write(dst, values, self.id)
-            ctx = ctx.with_var(dst, values)
+            if types.declared(dst) is not None:
+                types.check_write(dst, values, self.id)
+                ctx = ctx.with_var(dst, values)
+            else:
+                # get_var detached each item; no code outside this frame saw the list.
+                ctx = ctx._with_owned(dst, values)
         return ctx
