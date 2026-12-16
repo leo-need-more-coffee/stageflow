@@ -2262,12 +2262,16 @@
 говорит «того процесса больше нет»: отличить мёртвый процесс от медленного
 StageFlow не может.</p>
 <h2 id="_5">Падения между ожиданиями<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>С <code>checkpoint="every_node"</code> прогон сохраняется ещё и после каждого узла, в
-субпайплайнах тоже, так что при падении теряется не больше узла, который
-выполнялся. Этот узел выполнится снова после <code>restore(takeover=True)</code> — хотя бы
-раз, а не ровно один. Стадия с побочными эффектами должна передавать свой
-<code>idempotency_key</code> тому, кого вызывает (платёжному провайдеру, почтовому
-сервису): ключ одинаков у упавшего прогона и у того, что его повторил.</p>
+<p>При <code>checkpoint="every_node"</code> движок сохраняет состояние между узлами,
+в том числе внутри субпайплайнов. Блок <code>map</code>, <code>parallel</code> или <code>try</code> вместе
+с его вложенными вызовами сохраняется как один узел. После сбоя
+<code>restore(takeover=True)</code> может повторить весь незавершённый блок.</p>
+<p>Передавайте <code>idempotency_key</code> внешним сервисам, которые умеют распознавать
+повторы. Ключ учитывает запуск, путь вызова, ветку или индекс элемента и номер
+посещения узла. При повторной попытке и восстановлении той же операции ключ
+сохраняется. Задавайте уникальный идентификатор запуска и сохраняйте порядок
+элементов при повторе. При переходе со старого формата ключей завершите
+начатые запуски на прежней версии движка.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Charge</span><span class="p">(</span><span class="n">BaseStage</span><span class="p">):</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="k">await</span> <span class="n">payments</span><span class="o">.</span><span class="n">charge</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">idempotency_key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">idempotency_key</span><span class="p">)</span>

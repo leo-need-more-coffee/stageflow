@@ -2369,6 +2369,12 @@ than quietly given something other than what they asked for. A retry that
 reaches a session another way — a graph assembled in Python and never
 validated — is <strong>clamped</strong> instead: fifty attempts on a plan allowing three
 run three times, and the event says three.</p>
+<p>The delay between attempts counts towards <code>seconds</code>. If the deadline
+expires during backoff, the run ends with <code>budget_exceeded</code>. The runtime
+checks the deadline again before retrying, even when the delay is zero.</p>
+<p>Cancellation in <code>asyncio</code> is cooperative. A stage blocking the event loop
+can keep running past its deadline. Use a separate worker process with
+host-enforced limits for work that needs a hard cutoff.</p>
 <h2 id="waiting-for-a-person-is-not-work">Waiting for a person is not work<a class="headerlink" href="#waiting-for-a-person-is-not-work" title="Permanent link">&para;</a></h2>
 <p>A pipeline that asks a question and waits is not consuming the host, so the
 deadline does not tick while it waits. Without that, a deadline would be a

@@ -2261,12 +2261,15 @@ it raises <code>CheckpointConflict</code> <strong>before running anything</stron
 <code>takeover=True</code>, which is the host saying "that process is gone" — StageFlow
 cannot tell a dead process from a slow one.</p>
 <h2 id="crashes-between-waits">Crashes between waits<a class="headerlink" href="#crashes-between-waits" title="Permanent link">&para;</a></h2>
-<p>With <code>checkpoint="every_node"</code> the run is also saved after every node, inside
-subpipelines too, so a crash loses at most the node that was running. That node
-runs again after <code>restore(takeover=True)</code> — at least once, not exactly once.
-A stage with side effects should pass its <code>idempotency_key</code> to whatever it
-calls (a payment provider, a mail service): the key is the same for the run
-that crashed and the run that repeated it.</p>
+<p>With <code>checkpoint="every_node"</code> the run saves progress between nodes, including
+inside subpipelines. A <code>map</code>, <code>parallel</code> or <code>try</code> block commits as one node,
+including any subpipelines it calls. After a crash, <code>restore(takeover=True)</code>
+can replay the entire unfinished block.</p>
+<p>Pass the opaque <code>idempotency_key</code> to services that can deduplicate requests.
+It identifies the run, call path, branch or item index, and node visit. A
+retry or replay of the same operation keeps the key. Use a unique run ID
+and keep item order stable on replay. Finish in-flight runs on the original
+runtime version when upgrading from the old key format.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Charge</span><span class="p">(</span><span class="n">BaseStage</span><span class="p">):</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="k">await</span> <span class="n">payments</span><span class="o">.</span><span class="n">charge</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">idempotency_key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">idempotency_key</span><span class="p">)</span>
