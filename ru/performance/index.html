@@ -1706,7 +1706,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Сколько стоит каждая возможность
+        Повторное исполнение графа
       
     </span>
   </a>
@@ -1717,7 +1717,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Конкурентность
+        Когда окупается подготовка
       
     </span>
   </a>
@@ -1728,7 +1728,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Память
+        Предыдущие замеры
       
     </span>
   </a>
@@ -1737,6 +1737,39 @@
       
         <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сколько стоит каждая возможность
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Память
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         Как к этому пришли
@@ -2019,7 +2052,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Сколько стоит каждая возможность
+        Повторное исполнение графа
       
     </span>
   </a>
@@ -2030,7 +2063,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Конкурентность
+        Когда окупается подготовка
       
     </span>
   </a>
@@ -2041,7 +2074,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Память
+        Предыдущие замеры
       
     </span>
   </a>
@@ -2050,6 +2083,39 @@
       
         <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сколько стоит каждая возможность
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Память
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         Как к этому пришли
@@ -2085,11 +2151,84 @@
 
 
 <h1 id="_1">Производительность<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>Насколько быстр сам фреймворк: обход графа, связывание аргументов и выходов,
-бюджет, политика — на стадиях, которые сами ничего не делают. Набор
-бенчмарков и полные результаты лежат в
-<a href="https://github.com/leo-need-more-coffee/stageflow/tree/main/benchmarks"><code>benchmarks/</code></a>;
-запуск — <code>python benchmarks/bench.py</code>.</p>
+<h2 id="_2">Повторное исполнение графа<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>Если один JSON-граф запускается много раз или многократно вызывает один
+подграф, его можно один раз подготовить через <code>compile()</code>. В примере обе
+сессии используют один <code>CompiledPipeline</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span><span class="p">,</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Policy</span><span class="p">,</span> <span class="n">Session</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">definition</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">allow_cycles</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5000</span><span class="p">},</span> <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"depth"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">plan</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">first</span> <span class="o">=</span> <span class="k">await</span> <span class="n">plan</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"ticket-1"</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">first_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">second</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Session</span><span class="p">(</span><span class="s2">"ticket-2"</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">second_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</code></pre></div>
+<p>План хранит копию JSON-описания. Он заранее готовит порядок инициализации
+переменных, привязки аргументов, области блоков, программы CEL для нативного
+движка и ссылки на подграфы. При использовании celpy выражения компилируются
+внутри сессии. Считайте граф и объекты узлов доступными только для чтения.
+После редактирования описания соберите новый план.</p>
+<p>Каждая сессия проверяет граф по переданной политике и ведёт собственный бюджет,
+общий с дочерними вызовами. Снимок хранит JSON графа. Для продолжения через
+<code>Session.restore</code> подготовленный план не требуется.</p>
+<p>При подготовке движок обходит каждый вариант вызова один раз с учётом области
+видимости, точки входа <code>start</code> и унаследованных типов. Циклы сохраняются.
+<code>allow_cycles</code> разрешает циклы переходов между узлами. Для их ограничения
+задайте <code>steps</code>, для рекурсивных вызовов подграфов — <code>depth</code>. Сама подготовка
+плана не ограничивает число шагов запуска.</p>
+<h2 id="_3">Когда окупается подготовка<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>Локальные замеры <code>benchmarks/runtime.py</code> на Python 3.14.10, Linux x86-64.
+В таблице приведены медианы в миллисекундах по 51 запуску после прогрева.
+Подготовка включает разбор и валидацию, исполнение включает создание сессии.
+Начальный контекст уже создан. Стадии не обращаются к внешним системам.</p>
+<table>
+<thead>
+<tr>
+<th>Сценарий</th>
+<th style="text-align: right;">Подготовка</th>
+<th style="text-align: right;">Подготовка с компиляцией</th>
+<th style="text-align: right;">Запуск</th>
+<th style="text-align: right;">Запуск с планом</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 вызовов одного подграфа</td>
+<td style="text-align: right;">0,097</td>
+<td style="text-align: right;">0,281</td>
+<td style="text-align: right;">17,01</td>
+<td style="text-align: right;">7,13</td>
+</tr>
+<tr>
+<td>50 оборотов цикла с условием и инкрементом</td>
+<td style="text-align: right;">0,083</td>
+<td style="text-align: right;">0,181</td>
+<td style="text-align: right;">0,88</td>
+<td style="text-align: right;">0,85</td>
+</tr>
+<tr>
+<td>Две параллельные копии JSON размером 55 КБ</td>
+<td style="text-align: right;">0,090</td>
+<td style="text-align: right;">0,179</td>
+<td style="text-align: right;">4,63</td>
+<td style="text-align: right;">4,64</td>
+</tr>
+</tbody>
+</table>
+<p>При разовом запуске короткого графа компиляция может увеличить общее время.
+На больших данных основная цена может приходиться на копирование и сериализацию.
+Внутренние контексты могут совместно использовать неизменённые значения.
+При чтении через публичный API, передаче аргументов стадии и сохранении
+снимка движок копирует JSON-контейнеры. При частых сохранениях учитывайте
+также копирование описания графа.</p>
+<h2 id="_4">Предыдущие замеры<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>Следующие данные и графики получены до введения изоляции JSON. Исходные
+замеры лежат в <a href="https://github.com/leo-need-more-coffee/stageflow/tree/main/benchmarks"><code>benchmarks/</code></a>.
+Повторить их можно командой <code>python benchmarks/bench.py</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2112,7 +2251,7 @@
 </tr>
 <tr>
 <td>запись во фрейм</td>
-<td>0,3–0,5 мкс при любом размере фрейма</td>
+<td>0,3–0,5 мкс для скаляра</td>
 </tr>
 <tr>
 <td><code>from_dict</code> + <code>validate</code></td>
@@ -2124,25 +2263,21 @@
 </tr>
 </tbody>
 </table>
-<p>На фоне настоящей стадии — вызова модели за сотни миллисекунд, запроса к базе
-за единицы — это шум. Узкое место не во фреймворке.</p>
-<h2 id="_2">Сколько стоит каждая возможность<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h2 id="_5">Сколько стоит каждая возможность<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p><img alt="Сколько стоит каждая возможность" src="../../img/bench-overhead.png" /></p>
 <p>Политика, лимиты, объявленные типы, отладчик и <code>Recorder</code> добавляют по одной–
 три микросекунды на узел. OpenTelemetry — около 28 мкс: столько SDK тратит на
 создание настоящего спана на каждый узел.</p>
-<h2 id="_3">Конкурентность<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h2 id="_6">Конкурентность<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p><img alt="Параллельный map из 500 вызовов по 1 мс" src="../../img/bench-concurrency.png" /></p>
 <p>Параллельный <code>map</code> из 500 миллисекундных вызовов держится в пределах двух раз
 от идеальной пропускной способности при любом лимите <code>concurrency</code>.</p>
-<h2 id="_4">Память<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h2 id="_7">Память<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <p><img alt="Память длинного прогона перестаёт расти" src="../../img/bench-memory.png" /></p>
 <p>Прогон хранит окно из последних 10 000 событий — около 330 байт каждое, по два
 на стадию — и почти ничего кроме, поэтому его память выходит на полку около
-3 МиБ, сколько бы узлов он ни прошёл. Значения во фрейме общие, а не
-копируются: список на мегабайт, пронесённый через тысячу стадий, ничего
-сверху не стоит.</p>
-<h2 id="_5">Как к этому пришли<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+3 МиБ, сколько бы узлов он ни прошёл.</p>
+<h2 id="_8">Как к этому пришли<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>Первый прогон бенчмарков показал 160 мкс на узел. Профилирование нашло
 причины: YAML из докстринга стадии разбирался заново при каждой валидации и
 каждом запуске стадии, главный цикл создавал по две задачи на узел, таймаут

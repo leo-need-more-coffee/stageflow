@@ -2212,7 +2212,7 @@ registered inside it:</p>
 </code></pre></div>
 <h2 id="how-stageflow-tests-itself">How StageFlow tests itself<a class="headerlink" href="#how-stageflow-tests-itself" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[test]"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests<span class="w">          </span><span class="c1"># ~615 tests, ~20 s</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests
 </code></pre></div>
 <table>
 <thead>
@@ -2236,12 +2236,12 @@ registered inside it:</p>
 <tr>
 <td>system</td>
 <td><code>tests/test_system_*.py</code></td>
-<td>a whole application (<code>fixtures/approval/</code>) and a corpus of 26 involved pipelines (<code>fixtures/corpus/</code>)</td>
+<td>a whole application (<code>fixtures/approval/</code>) and the pipeline corpus in both ordinary and compiled modes (<code>fixtures/corpus/</code>)</td>
 </tr>
 <tr>
 <td>property</td>
-<td><code>tests/test_property.py</code></td>
-<td>Hypothesis generates graphs and documents; invariants must hold for all of them</td>
+<td><code>tests/test_property.py</code>, <code>tests/test_composed_properties.py</code></td>
+<td>Hypothesis varies graphs, documents, task schedules and budgets to check invariants</td>
 </tr>
 </tbody>
 </table>

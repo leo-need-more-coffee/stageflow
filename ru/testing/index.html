@@ -2213,7 +2213,7 @@
 </code></pre></div>
 <h2 id="stageflow">Как StageFlow тестирует себя<a class="headerlink" href="#stageflow" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[test]"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests<span class="w">          </span><span class="c1"># ~615 тестов, ~20 с</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests
 </code></pre></div>
 <table>
 <thead>
@@ -2237,12 +2237,12 @@
 <tr>
 <td>системные</td>
 <td><code>tests/test_system_*.py</code></td>
-<td>целое приложение (<code>fixtures/approval/</code>) и корпус из 26 замысловатых пайплайнов (<code>fixtures/corpus/</code>)</td>
+<td>целое приложение (<code>fixtures/approval/</code>) и корпус сценариев в обычном и подготовленном режимах (<code>fixtures/corpus/</code>)</td>
 </tr>
 <tr>
 <td>property-based</td>
-<td><code>tests/test_property.py</code></td>
-<td>Hypothesis генерирует графы и документы; инварианты должны выполняться для всех</td>
+<td><code>tests/test_property.py</code>, <code>tests/test_composed_properties.py</code></td>
+<td>Hypothesis генерирует графы, документы, расписания и лимиты для проверки инвариантов</td>
 </tr>
 </tbody>
 </table>

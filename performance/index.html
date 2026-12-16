@@ -1703,6 +1703,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#reusing-a-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing a graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-preparation-helps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When preparation helps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#earlier-benchmarks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Earlier benchmarks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-each-feature-costs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2016,6 +2049,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#reusing-a-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing a graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-preparation-helps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When preparation helps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#earlier-benchmarks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Earlier benchmarks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-each-feature-costs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2085,11 +2151,79 @@
 
 
 <h1 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h1>
-<p>How fast the framework itself is: walking the graph, binding arguments and
-outputs, the budget, the policy — with stages that do no work of their own.
-The suite and its full results are in
-<a href="https://github.com/leo-need-more-coffee/stageflow/tree/main/benchmarks"><code>benchmarks/</code></a>;
-<code>python benchmarks/bench.py</code> runs it.</p>
+<h2 id="reusing-a-graph">Reusing a graph<a class="headerlink" href="#reusing-a-graph" title="Permanent link">&para;</a></h2>
+<p>For repeated runs of a JSON graph or repeated calls to the same subpipeline,
+prepare a <code>CompiledPipeline</code> once. The two calls below use independent sessions.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span><span class="p">,</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Policy</span><span class="p">,</span> <span class="n">Session</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">definition</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">allow_cycles</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5000</span><span class="p">},</span> <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"depth"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">plan</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">first</span> <span class="o">=</span> <span class="k">await</span> <span class="n">plan</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"ticket-1"</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">first_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">second</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Session</span><span class="p">(</span><span class="s2">"ticket-2"</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">second_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</code></pre></div>
+<p>The plan copies the JSON definition and prepares entry defaults, argument
+bindings, block regions, native CEL programs and references to child graphs.
+The optional celpy backend compiles expressions within each session.
+Treat graph definitions and nodes as read-only. Recompile after editing the
+definition. Each session validates under the supplied policy and tracks
+its own budget, shared by its children. A checkpoint stores the JSON graph.
+<code>Session.restore</code> can resume it without a plan.</p>
+<p>Compilation follows each call variant once, including its namespace, <code>start</code>
+and inherited types. It leaves loops intact. <code>allow_cycles</code> controls cycles
+in order edges. Bound them with <code>steps</code> and bound recursive subpipeline calls
+with <code>depth</code>. A plan alone places no limit on a run.</p>
+<h2 id="when-preparation-helps">When preparation helps<a class="headerlink" href="#when-preparation-helps" title="Permanent link">&para;</a></h2>
+<p>On Python 3.14.10, Linux x86-64, a local run of <code>benchmarks/runtime.py</code>
+gave these medians in milliseconds over 51 warmed runs. Preparation includes
+parsing and validation. Run time includes session creation. The initial
+context already exists. The stages do no external I/O.</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Prepare</th>
+<th style="text-align: right;">Prepare with compilation</th>
+<th style="text-align: right;">Run</th>
+<th style="text-align: right;">Run with plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 calls to one subpipeline</td>
+<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">17.01</td>
+<td style="text-align: right;">7.13</td>
+</tr>
+<tr>
+<td>50 turns through a condition and increment</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.181</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr>
+<td>Two parallel copies of 55 KB of JSON</td>
+<td style="text-align: right;">0.090</td>
+<td style="text-align: right;">0.179</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">4.64</td>
+</tr>
+</tbody>
+</table>
+<p>A short one-off graph may finish sooner without compilation. For large inputs,
+JSON copying and serialization can dominate. Unchanged values can be shared
+between internal frames. Public reads, stage arguments and snapshots detach
+JSON containers. Frequent checkpoints also copy the graph definition.</p>
+<h2 id="earlier-benchmarks">Earlier benchmarks<a class="headerlink" href="#earlier-benchmarks" title="Permanent link">&para;</a></h2>
+<p>The following measurements and charts come from the original profiling pass
+in <a href="https://github.com/leo-need-more-coffee/stageflow/tree/main/benchmarks"><code>benchmarks/</code></a>.
+They predate JSON isolation. Run <code>python benchmarks/bench.py</code> to repeat them.</p>
 <table>
 <thead>
 <tr>
@@ -2112,7 +2246,7 @@ The suite and its full results are in
 </tr>
 <tr>
 <td>a write into the frame</td>
-<td>0.3–0.5 µs, whatever its size</td>
+<td>0.3–0.5 µs for a scalar</td>
 </tr>
 <tr>
 <td><code>from_dict</code> + <code>validate</code></td>
@@ -2124,8 +2258,6 @@ The suite and its full results are in
 </tr>
 </tbody>
 </table>
-<p>Against a real stage — a model call of hundreds of milliseconds, a query of a
-few — this is noise. The framework is not the bottleneck.</p>
 <h2 id="what-each-feature-costs">What each feature costs<a class="headerlink" href="#what-each-feature-costs" title="Permanent link">&para;</a></h2>
 <p><img alt="What each feature costs" src="../img/bench-overhead.png" /></p>
 <p>A policy, limits, declared types, the debugger and the in-memory <code>Recorder</code>
@@ -2139,8 +2271,7 @@ of the ideal throughput at every <code>concurrency</code> limit.</p>
 <p><img alt="A long run's memory stops growing" src="../img/bench-memory.png" /></p>
 <p>A run keeps a window of its last 10 000 events — about 330 bytes each, two
 per stage — and little else, so its memory levels off at about 3 MiB however
-many nodes it walks. Values in the frame are shared, not copied: a megabyte
-list carried through a thousand stages costs nothing extra.</p>
+many nodes it walks.</p>
 <h2 id="how-it-got-here">How it got here<a class="headerlink" href="#how-it-got-here" title="Permanent link">&para;</a></h2>
 <p>The first run of the benchmarks measured 160 µs per node. Profiling found the
 causes — a stage's docstring re-parsed as YAML on every validation and every
