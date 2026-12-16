@@ -2167,6 +2167,10 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">first</span> <span class="o">=</span> <span class="k">await</span> <span class="n">plan</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"ticket-1"</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">first_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">second</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Session</span><span class="p">(</span><span class="s2">"ticket-2"</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="n">second_input</span><span class="p">),</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 </code></pre></div>
+<p>Для <code>compile()</code> нужен граф, созданный через <code>Pipeline.from_dict()</code>.
+План можно проверить отдельно через <code>plan.validate(policy)</code>. Права и лимиты
+задавайте при запуске. Если у клиентов разные тарифы, один план можно
+запускать с разными политиками.</p>
 <p>План хранит копию JSON-описания. Он заранее готовит порядок инициализации
 переменных, привязки аргументов, области блоков, программы CEL для нативного
 движка и ссылки на подграфы. При использовании celpy выражения компилируются

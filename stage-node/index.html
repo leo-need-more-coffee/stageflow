@@ -2138,6 +2138,11 @@ and works in either bucket:</p>
 </code></pre></div>
 <p>The argument is named without the suffix (<code>greeting</code>, <code>total</code>). Which bucket
 holds the expression makes no difference — the suffix is what decides.</p>
+<p>Validation checks argument names, required bindings and literal types against
+the <a href="../stage-specification/">stage specification</a>. Each attempt receives
+<a href="../data-model/">copies of plain lists and dictionaries</a>. If a stage appends
+to a list, return it with <code>self.set_outputs({"items": items})</code> and map it with
+<code>"outputs": {"items": "items"}</code> on the node to save it in the frame.</p>
 <h2 id="outputs-what-goes-back-into-the-frame">Outputs: what goes back into the frame<a class="headerlink" href="#outputs-what-goes-back-into-the-frame" title="Permanent link">&para;</a></h2>
 <p>What the stage returned becomes a namespace of fields:</p>
 <table>

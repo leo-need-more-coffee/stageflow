@@ -361,6 +361,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что изменилось с 0.18
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2023,6 +2034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что изменилось с 0.18
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2124,8 +2146,25 @@
 </tr>
 </tbody>
 </table>
+<h2 id="018">Что изменилось с 0.18<a class="headerlink" href="#018" title="Permanent link">&para;</a></h2>
+<p>В <strong>0.20.0</strong> можно <a href="quick-start/">подготовить граф один раз через <code>Pipeline.compile()</code></a>
+и использовать его для нескольких запусков.
+Формат JSON остался прежним (<code>version: 1</code>). Обычный <code>Session(id, pipeline)</code>
+продолжает работать. Для <a href="policy/">циклов по рёбрам</a> по-прежнему нужен
+<code>allow_cycles=True</code>. Чтобы ограничить число шагов, задайте <code>steps</code>.
+Для <a href="subpipeline-node/">рекурсивных вызовов</a> задайте <code>depth</code>.</p>
+<p>Если переходите с <strong>0.18</strong> или более ранней версии, учтите изменения в <strong>0.19.0</strong>.</p>
+<ul>
+<li>Запустите <code>pipeline.validate(policy)</code> для сохранённых графов. Проверьте
+  <a href="stage-specification/">имена аргументов, обязательные привязки и типы литералов</a>.</li>
+<li>Стадии получают копии обычных списков и словарей. Если стадия меняет
+  аргумент на месте, верните результат через <a href="data-model/"><code>outputs</code></a>.</li>
+<li>Паузы между попытками расходуют <a href="limits/">бюджет <code>seconds</code></a>.</li>
+<li>Для внешних операций изменился формат <a href="wait-node/">ключей идемпотентности</a>.
+  Завершите начатые прогоны с такими операциями на прежней версии движка.</li>
+</ul>
 <h2 id="_2">Свой бэкенд<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>Редактор не исполняет ничего: ваши стадии живут на вашем бэкенде. Пять шагов
+<p>Редактор не исполняет ничего: ваши стадии живут на вашем бэкенде. Шесть шагов
 разбирают <a href="https://github.com/leo-need-more-coffee/stageflow-example">бэкенд-пример</a>
 в том порядке, в каком его писали.</p>
 <table>
@@ -2204,6 +2243,10 @@
 <td>область графа, исполняемая по разу на элемент</td>
 </tr>
 <tr>
+<td><a href="wait-node/">Узел wait</a></td>
+<td>ожидание ввода, сохранение и восстановление</td>
+</tr>
+<tr>
 <td><a href="subpipeline-node/">Узел subpipeline</a></td>
 <td>вложенный граф и его граница</td>
 </tr>
@@ -2240,6 +2283,14 @@
 <td>остановка между узлами, правка фрейма</td>
 </tr>
 <tr>
+<td><a href="observability/">Наблюдаемость</a></td>
+<td>события, метрики, трассировка</td>
+</tr>
+<tr>
+<td><a href="performance/">Производительность</a></td>
+<td>подготовка графа, повторные запуски и замеры</td>
+</tr>
+<tr>
 <td><a href="built-in-stages/">Встроенные стадии</a></td>
 <td>что идёт в комплекте</td>
 </tr>
@@ -2266,6 +2317,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="testing/">Тестирование</a></td>
+<td>проверка стадий и пайплайнов</td>
+</tr>
 <tr>
 <td><a href="releasing/">Релизы</a></td>
 <td>публикация на PyPI по тегу</td>

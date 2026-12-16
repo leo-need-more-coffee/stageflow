@@ -2068,11 +2068,14 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">capabilities</span><span class="p">,</span> <span class="n">__version__</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">capabilities</span><span class="p">()</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># {"stageflow": "0.16.0", "format": 1,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># {"stageflow": "0.20.0", "format": 1,</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">#  "node_types": ["condition", "entry", "map", "parallel", "stage",</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">#                 "subpipeline", "switch", "terminal", "try"],</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">#  "stages": 17}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">#                 "subpipeline", "switch", "terminal", "try", "wait"],</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">#  "stages": 17, "locales": ["en", "ru"], "cycles": False}</span>
 </code></pre></div>
+<p>Чтобы редактор показывал только доступные возможности, передайте
+<a href="../policy/">политику</a> клиента в <code>capabilities(policy)</code>. Поле <code>cycles</code>
+сообщает, разрешены ли циклы по рёбрам графа.</p>
 <p><code>node_types</code> — это сам реестр, а не список, записанный рядом с ним: тип,
 зарегистрированный плагином, тоже окажется здесь, а имя, которого в списке
 нет, — это ровно то имя, которое <code>Pipeline.from_dict</code> отвергнет с
@@ -2080,8 +2083,13 @@
 версий не может: сборка с собственным типом узла не попадает ни в один
 диапазон.</p>
 <p>Ожидается, что бэкенд отдаёт это своим клиентам. Бэкенд-пример отдаёт по
-<code>GET /api/meta</code>, вместе с версией собственного HTTP-контракта:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"api"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"stageflow"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.16.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"node_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"condition"</span><span class="p">,</span><span class="w"> </span><span class="s2">"…"</span><span class="p">],</span><span class="w"> </span><span class="nt">"stages"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="w"> </span><span class="p">}</span>
+<code>GET /api/meta</code>, вместе с версией собственного HTTP-контракта.
+Вот часть ответа для тарифа <code>basic</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"api"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"plan"</span><span class="p">:</span><span class="w"> </span><span class="s2">"basic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stageflow"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.20.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"node_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"condition"</span><span class="p">,</span><span class="w"> </span><span class="s2">"entry"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stage"</span><span class="p">,</span><span class="w"> </span><span class="s2">"switch"</span><span class="p">,</span><span class="w"> </span><span class="s2">"terminal"</span><span class="p">,</span><span class="w"> </span><span class="s2">"wait"</span><span class="p">],</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"stages"</span><span class="p">:</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="nt">"locales"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"en"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ru"</span><span class="p">],</span><span class="w"> </span><span class="nt">"cycles"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
 </code></pre></div>
 <p><code>__version__</code> читается из установленного дистрибутива. В чекауте, который
 никогда не устанавливали, там будет <code>0.0.0+unknown</code> — намеренно неправдоподобный

@@ -361,6 +361,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#changes-since-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes since 0.18
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#building-a-backend" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2023,6 +2034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#changes-since-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes since 0.18
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#building-a-backend" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2123,8 +2145,24 @@ and how much it may spend.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="changes-since-018">Changes since 0.18<a class="headerlink" href="#changes-since-018" title="Permanent link">&para;</a></h2>
+<p><strong>0.20.0</strong> adds <a href="quick-start/">reusable plans with <code>Pipeline.compile()</code></a>.
+The JSON format stays at <code>version: 1</code> and <code>Session(id, pipeline)</code> still works.
+<a href="policy/">Loops along graph edges</a> still require <code>allow_cycles=True</code>. Set
+<code>steps</code> to bound the number of nodes visited and <code>depth</code> to bound
+<a href="subpipeline-node/">recursive calls</a>.</p>
+<p>If you are upgrading from <strong>0.18</strong> or earlier, check these <strong>0.19.0</strong> changes.</p>
+<ul>
+<li>Run <code>pipeline.validate(policy)</code> on saved graphs. Check <a href="stage-specification/">argument names,
+  required bindings and literal types</a>.</li>
+<li>Stages receive copies of plain lists and dictionaries. If a stage mutates
+  an argument in place, return the updated value through <a href="data-model/"><code>outputs</code></a>.</li>
+<li>Delays between retries count towards the <a href="limits/"><code>seconds</code> budget</a>.</li>
+<li>The <a href="wait-node/">idempotency key format</a> changed. Finish runs that rely
+  on these keys for external operations on the previous engine version.</li>
+</ul>
 <h2 id="building-a-backend">Building a backend<a class="headerlink" href="#building-a-backend" title="Permanent link">&para;</a></h2>
-<p>The editor executes nothing: your stages live on a backend of your own. Five
+<p>The editor executes nothing: your stages live on a backend of your own. Six
 steps, taking the <a href="https://github.com/leo-need-more-coffee/stageflow-example">example backend</a>
 apart in the order it was written.</p>
 <table>
@@ -2203,6 +2241,10 @@ apart in the order it was written.</p>
 <td>a region of the graph run once per element</td>
 </tr>
 <tr>
+<td><a href="wait-node/">The wait node</a></td>
+<td>waiting for input, checkpoints and recovery</td>
+</tr>
+<tr>
 <td><a href="subpipeline-node/">The subpipeline node</a></td>
 <td>a nested graph and its boundary</td>
 </tr>
@@ -2239,6 +2281,14 @@ apart in the order it was written.</p>
 <td>stopping between nodes, editing the frame</td>
 </tr>
 <tr>
+<td><a href="observability/">Observability</a></td>
+<td>events, metrics and tracing</td>
+</tr>
+<tr>
+<td><a href="performance/">Performance</a></td>
+<td>graph preparation, repeated runs and benchmarks</td>
+</tr>
+<tr>
 <td><a href="built-in-stages/">Built-in stages</a></td>
 <td>what ships with the package</td>
 </tr>
@@ -2265,6 +2315,10 @@ apart in the order it was written.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="testing/">Testing</a></td>
+<td>testing stages and pipelines</td>
+</tr>
 <tr>
 <td><a href="releasing/">Releasing</a></td>
 <td>tag-driven publishing to PyPI</td>

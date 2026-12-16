@@ -1551,10 +1551,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#letting-a-road-come-back" class="md-nav__link">
+  <a href="#loops-along-graph-edges" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Letting a road come back
+        Loops along graph edges
       
     </span>
   </a>
@@ -1562,10 +1562,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-a-policy-does-not-do" class="md-nav__link">
+  <a href="#run-costs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What a policy does not do
+        Run costs
       
     </span>
   </a>
@@ -2082,10 +2082,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#letting-a-road-come-back" class="md-nav__link">
+  <a href="#loops-along-graph-edges" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Letting a road come back
+        Loops along graph edges
       
     </span>
   </a>
@@ -2093,10 +2093,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-a-policy-does-not-do" class="md-nav__link">
+  <a href="#run-costs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What a policy does not do
+        Run costs
       
     </span>
   </a>
@@ -2140,14 +2140,14 @@ question from what a <strong>given pipeline</strong> may use. A platform that ru
 pipelines on behalf of several customers hands each of them a subset — these
 stages, these node types — and that subset is the boundary the author of the
 graph cannot argue with, because they only write the graph.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Policy</span><span class="p">,</span> <span class="n">Session</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span><span class="p">,</span> <span class="n">Policy</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">capabilities</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">basic</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"LoadTicket"</span><span class="p">,</span> <span class="s2">"ClassifyByRules"</span><span class="p">,</span> <span class="s2">"Template"</span><span class="p">},</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"SetValueStage"</span><span class="p">,</span> <span class="s2">"CopyValueStage"</span><span class="p">,</span> <span class="s2">"TemplateStage"</span><span class="p">},</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">node_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">,</span> <span class="s2">"terminal"</span><span class="p">},</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">session</span> <span class="o">=</span> <span class="n">Session</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"run-1"</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=</span><span class="n">pipeline</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(</span><span class="nb">vars</span><span class="o">=</span><span class="nb">vars</span><span class="p">),</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">session</span> <span class="o">=</span> <span class="n">Session</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"run-1"</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=</span><span class="n">pipeline</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">Context</span><span class="p">(),</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                  <span class="n">policy</span><span class="o">=</span><span class="n">basic</span><span class="p">)</span>
 </code></pre></div>
 <p>A policy is given to the session by the <strong>host</strong>, next to the debugger. It is
@@ -2169,7 +2169,7 @@ that could raise its own allowance would not be an allowance.</p>
 </tr>
 <tr>
 <td><code>Policy(stages=set())</code></td>
-<td>nothing at all</td>
+<td>no stages</td>
 </tr>
 <tr>
 <td><code>Policy(stages={"A"})</code></td>
@@ -2177,9 +2177,9 @@ that could raise its own allowance would not be an allowance.</p>
 </tr>
 </tbody>
 </table>
-<p>A policy that forgot to list its stages must not silently grant every stage
-the process happens to have imported, so the default of each field is <code>None</code>
-and an empty set is taken literally.</p>
+<p>Both <code>stages</code> and <code>node_types</code> default to <code>None</code>. To keep newly registered
+stages private, list the permitted stages explicitly. Cycles along graph
+edges are disabled by default.</p>
 <h2 id="refused-twice-at-validation-and-while-running">Refused twice: at validation and while running<a class="headerlink" href="#refused-twice-at-validation-and-while-running" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">basic</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># PipelineValidationError: Pipeline validation failed:</span>
@@ -2190,9 +2190,8 @@ and an empty set is taken literally.</p>
 the first, because somebody saving a graph wants the list of what to change.
 <code>Session</code> validates on construction, so a pipeline with a forbidden stage
 never begins — the stage is not reached rather than stopped halfway.</p>
-<p>The session also checks while running, on every node and before every stage.
-That second line matters for a graph built in Python and never validated, and
-it costs a set lookup that is skipped entirely when the field is <code>None</code>.</p>
+<p>The session also checks the policy at each node and before each stage.
+These checks apply to <a href="../performance/">compiled plans</a> too.</p>
 <p>A refusal at run time is a <code>PolicyViolationError</code>, which is a <code>PermissionError</code>
 as well as a <code>StageFlowError</code>.</p>
 <h2 id="a-subpipeline-is-not-a-way-out">A subpipeline is not a way out<a class="headerlink" href="#a-subpipeline-is-not-a-way-out" title="Permanent link">&para;</a></h2>
@@ -2209,54 +2208,54 @@ debugger does — so a nested graph is not a way out at either moment.</p>
 <p><a href="../schema-and-stage-specs/"><code>capabilities()</code></a> takes a policy and narrows its
 answer to it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">capabilities</span><span class="p">(</span><span class="n">basic</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># {"stageflow": "0.13.0",</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># {"stageflow": "0.20.0", "format": 1,</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#  "node_types": ["condition", "entry", "stage", "switch", "terminal"],</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">#  "stages": 3}</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">#  "stages": 3, "locales": ["en", "ru"], "cycles": False}</span>
 </code></pre></div>
 <p>That is what a backend should serve to an editor: the editor needs to know
 what <strong>this</strong> caller may draw, and whether a node type is missing because the
 core is older or because the allowance is narrower is not a distinction it
 has to make.</p>
-<h2 id="letting-a-road-come-back">Letting a road come back<a class="headerlink" href="#letting-a-road-come-back" title="Permanent link">&para;</a></h2>
-<p>A cycle in the order edges is refused by validation. The language has a loop of
-its own — the <a href="../map-node/"><code>map</code> node</a>, bounded by the list it walks — and a
-back edge is bounded by nothing: it spins for as long as the process lives, and
-it is far more often a <code>next</code> pointed at the wrong id than a loop somebody
-meant.</p>
-<p>A host that has something to stop one with can say so:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">Policy</span><span class="p">(</span><span class="n">allow_cycles</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5_000</span><span class="p">}))</span>
+<h2 id="loops-along-graph-edges">Loops along graph edges<a class="headerlink" href="#loops-along-graph-edges" title="Permanent link">&para;</a></h2>
+<p>By default, validation rejects an edge that closes a loop. Use
+<a href="../map-node/"><code>map</code></a> to walk a list. When a condition determines how many
+times to repeat, the host can enable a loop with <code>allow_cycles=True</code>.</p>
+<p>Here <code>enough</code> sends control back to <code>bump</code> while <code>n</code> is below three. The
+<code>steps</code> limit protects against a mistake in the condition. Every node visit
+counts, including <code>entry</code> and <code>terminal</code>. Three turns take eight steps.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Policy</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="s2">"nodes"</span><span class="p">:</span> <span class="p">[</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"variables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span> <span class="s2">"next"</span><span class="p">:</span> <span class="s2">"bump"</span><span class="p">},</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"bump"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">:</span> <span class="s2">"IncrementStage"</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>         <span class="s2">"arguments"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"vars"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"current"</span><span class="p">:</span> <span class="s2">"n"</span><span class="p">}},</span> <span class="s2">"outputs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="s2">"n"</span><span class="p">},</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>         <span class="s2">"next"</span><span class="p">:</span> <span class="s2">"enough"</span><span class="p">},</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"enough"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">:</span> <span class="s2">"vars.n &gt;= 3"</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>         <span class="s2">"then"</span><span class="p">:</span> <span class="s2">"done"</span><span class="p">,</span> <span class="s2">"else"</span><span class="p">:</span> <span class="s2">"bump"</span><span class="p">},</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"done"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"terminal"</span><span class="p">,</span> <span class="s2">"artifacts"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"n"</span><span class="p">]},</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="p">],</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">})</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">allow_cycles</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">20</span><span class="p">}))</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">plan</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">plan</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">result</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"count"</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">))</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">artifacts</span><span class="p">)</span>  <span class="c1"># {'n': 3}</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bump"</span><span class="p">,</span><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stage"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Increment"</span><span class="p">,</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w"> </span><span class="nt">"arguments"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"vars"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"current"</span><span class="p">:</span><span class="w"> </span><span class="s2">"n"</span><span class="p">}},</span><span class="w"> </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"n"</span><span class="p">},</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w"> </span><span class="nt">"next"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enough"</span><span class="p">},</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enough"</span><span class="p">,</span><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"condition"</span><span class="p">,</span><span class="w"> </span><span class="nt">"condition"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vars.n &gt;= 3"</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w"> </span><span class="nt">"then"</span><span class="p">:</span><span class="w"> </span><span class="s2">"done"</span><span class="p">,</span><span class="w"> </span><span class="nt">"else"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bump"</span><span class="p">}</span>
-</code></pre></div>
-<p>This is the one field here whose default is a restriction rather than the
-absence of one, and the asymmetry is deliberate: every other field narrows what
-the process can already do, while this one permits a shape the language does
-not otherwise have.</p>
-<p><strong>What makes it safe is not in the graph.</strong> A loop that the graph does not end
-is ended by the budget — <code>BudgetExceeded</code> is outside the <code>Exception</code> tree, so
-no <code>try</code> in the pipeline can swallow it, and the run comes back as a result
-saying which meter ran out rather than as a process that stopped answering
-(<a href="../limits/">Limits</a>). Setting <code>allow_cycles</code> without a ceiling is permitted
-and is a host's business: a platform may bound its work with a request timeout
-or a supervisor, and a framework arguing with that would be a framework fighting
-its host.</p>
-<p>Everything else is still checked. A graph with a permitted loop in it is
-refused for a <code>next</code> that names nothing, for a stage outside the policy, for a
-type that does not exist — allowing a loop is not switching validation off.</p>
-<p>Clients are told: <code>capabilities(policy)</code> carries <code>"cycles": true | false</code>
-alongside the node types, because finding the rule out after writing a graph is
-the worst moment to learn it.</p>
-<h2 id="what-a-policy-does-not-do">What a policy does not do<a class="headerlink" href="#what-a-policy-does-not-do" title="Permanent link">&para;</a></h2>
-<p>It restricts <strong>what a pipeline is made of</strong>, not <strong>how much it consumes</strong>. A
-graph of allowed stages can still loop, fan out or run for a long time —
-<code>retry</code>, <code>map</code> over a large list, <code>parallel</code> branches.</p>
-<p>That is the other half, and it lives in the same object: <code>Policy(limits=...)</code>,
-described in <a href="../limits/">Limits</a>. A plan is one value — which blocks, and how
-much of anything.</p>
+<p>Try reducing <code>steps</code> to 7. Validation passes, but on the eighth step the
+run returns <code>result.result["status"] == "budget_exceeded"</code> and
+<code>result.result["meter"] == "steps"</code>. A <code>try</code> block cannot catch
+<a href="../limits/">budget exhaustion</a>.</p>
+<p><code>compile()</code> preserves the back edge. Pass the policy on every run, even
+after <code>plan.validate(policy)</code>. Without it the session rejects the loop.
+Editors can check <code>capabilities(policy)["cycles"]</code>. For
+<a href="../subpipeline-node/">recursive subpipeline calls</a>, set <code>depth</code>.</p>
+<h2 id="run-costs">Run costs<a class="headerlink" href="#run-costs" title="Permanent link">&para;</a></h2>
+<p><code>stages</code> and <code>node_types</code> determine which operations are available. Their cost
+depends on the data, the number of attempts and the number of parallel
+branches. Use <a href="../limits/"><code>Policy(limits=...)</code></a> to bound spending across
+the entire run, including nested calls.</p>
 
 
 

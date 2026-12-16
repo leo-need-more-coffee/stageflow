@@ -2329,8 +2329,8 @@ on the tenth element:</p>
 <td>every run passes at least that many nodes, so a graph whose cheapest path does not fit cannot finish at all</td>
 </tr>
 <tr>
-<td>how deep the declared subpipelines nest against <code>depth</code></td>
-<td>the nesting is written down, not computed</td>
+<td>subpipeline call chains against <code>depth</code></td>
+<td>validation skips recursive back references, and the runtime counts every active call</td>
 </tr>
 <tr>
 <td>what each <code>retry</code> asks for against <code>max_retries</code> and <code>max_delay_seconds</code></td>

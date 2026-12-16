@@ -2142,6 +2142,11 @@ policy whose <code>error_equals</code> matches is the one that answers.</p>
 <p>Every node type accepts <code>retry</code>, and it always repeats <strong>the whole node</strong> —
 for a <a href="../subpipeline-node/"><code>subpipeline</code></a> the entire child run, for a
 <a href="../map-node/"><code>map</code></a> the entire loop rather than the element that failed.</p>
+<p>The delay counts towards the <a href="../limits/"><code>seconds</code> budget</a>. If time runs
+out, the run ends with <code>budget_exceeded</code> before the next attempt. A retry of
+the same operation keeps the stage's <a href="../wait-node/"><code>self.idempotency_key</code></a>.
+Pass it to the external service so it can recognise a duplicate request.
+A new visit to the same node in a loop gets a new key.</p>
 <h2 id="how-an-error-travels">How an error travels<a class="headerlink" href="#how-an-error-travels" title="Permanent link">&para;</a></h2>
 <ol>
 <li>The node's own <code>retry</code> policies are exhausted.</li>

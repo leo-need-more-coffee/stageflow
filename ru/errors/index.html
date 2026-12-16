@@ -2142,6 +2142,12 @@
 <p><code>retry</code> принимает любой тип узла, и повторяется всегда <strong>узел целиком</strong>: для
 <a href="../subpipeline-node/"><code>subpipeline</code></a> — весь дочерний прогон, для
 <a href="../map-node/"><code>map</code></a> — весь цикл, а не упавший элемент.</p>
+<p>Пауза перед повтором входит в <a href="../limits/">бюджет <code>seconds</code></a>. Если
+время вышло, прогон завершается с <code>budget_exceeded</code> до следующей попытки.
+При повторе той же операции стадия получает прежний
+<a href="../wait-node/"><code>self.idempotency_key</code></a>. Передавайте его внешнему сервису,
+чтобы он мог распознать повторный запрос. Новый проход через тот же узел
+в цикле получает новый ключ.</p>
 <h2 id="_1">Как путешествует ошибка<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Исчерпываются собственные политики <code>retry</code> узла.</li>

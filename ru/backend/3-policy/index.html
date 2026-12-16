@@ -2098,29 +2098,31 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Policy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">BASIC</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"LoadTicketStage"</span><span class="p">,</span> <span class="s2">"ClassifyByRulesStage"</span><span class="p">,</span> <span class="s2">"SearchKnowledgeStage"</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            <span class="s2">"RenderReplyStage"</span><span class="p">,</span> <span class="s2">"SendReplyStage"</span><span class="p">,</span> <span class="s2">"EscalateStage"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="s2">"SetValueStage"</span><span class="p">,</span> <span class="s2">"ConcatStage"</span><span class="p">,</span> <span class="s2">"TemplateStage"</span><span class="p">},</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">node_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">,</span> <span class="s2">"terminal"</span><span class="p">},</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"kb_lookups"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"replies_sent"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"concurrency"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"frame_bytes"</span><span class="p">:</span> <span class="mi">200_000</span><span class="p">},</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">max_retries</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_delay_seconds</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">),</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"LoadTicketStage"</span><span class="p">,</span> <span class="s2">"LoadCustomerStage"</span><span class="p">,</span> <span class="s2">"ClassifyByRulesStage"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            <span class="s2">"SearchKnowledgeStage"</span><span class="p">,</span> <span class="s2">"RenderReplyStage"</span><span class="p">,</span> <span class="s2">"SendReplyStage"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="s2">"EscalateStage"</span><span class="p">,</span> <span class="s2">"SetValueStage"</span><span class="p">,</span> <span class="s2">"CopyValueStage"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            <span class="s2">"ConcatStage"</span><span class="p">,</span> <span class="s2">"TemplateStage"</span><span class="p">},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">node_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">,</span> <span class="s2">"wait"</span><span class="p">,</span> <span class="s2">"terminal"</span><span class="p">},</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"iterations"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>                  <span class="s2">"kb_lookups"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"replies_sent"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"escalations"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"concurrency"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"frame_bytes"</span><span class="p">:</span> <span class="mi">200_000</span><span class="p">},</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">max_retries</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_delay_seconds</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">),</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
 </code></pre></div>
-<p>Три поля, и <code>None</code> в любом из них означает «ограничений нет» — это не то же
-самое, что пустое множество: <code>Policy()</code> разрешает всё, а
-<code>Policy(stages=set())</code> не разрешает ни одной стадии.</p>
+<p>Для <code>stages</code> и <code>node_types</code> значение <code>None</code> открывает весь реестр.
+Пустое множество запрещает всё в соответствующей категории. Ограничения
+расходов задаёт <code>limits</code>. <a href="../../policy/">Циклы по рёбрам</a> требуют
+отдельного разрешения <code>allow_cycles=True</code>.</p>
 <h2 id="_1">Два рубежа, один и тот же ответ<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>                       <span class="c1"># до: весь граф целиком</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">Session</span><span class="p">(</span><span class="nb">id</span><span class="o">=...</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=...</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span>    <span class="c1"># во время: каждый узел, когда до него дошли</span>
 </code></pre></div>
-<p>Валидация нужна человеку: она перечисляет все проблемы разом, чтобы граф
-можно было починить, а не выяснять по одной ошибке за прогон. Проверка в
-рантайме — то, что держит защиту на самом деле, потому что граф может попасть
-в сессию, вообще не пройдя валидацию. Одно другое не заменяет, а формулировки
-ошибок в обоих случаях одинаковые.</p>
+<p>Вызов <code>pipeline.validate(policy)</code> позволяет сразу показать автору список
+ошибок. При создании <code>Session</code> движок проверяет граф с политикой вызывающего,
+даже если бэкенд передал <a href="../../performance/">готовый план</a>. Во время
+исполнения он проверяет доступ к каждому узлу и стадии.</p>
 <p>В примере валидация стоит прямо в обработчике запроса, ещё до запуска потока:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">policy</span><span class="p">:</span> <span class="n">Policy</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Run</span><span class="p">:</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pipeline"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
@@ -2172,8 +2174,8 @@
 <td>любой прогон проходит не меньше узлов, так что граф, у которого даже самая короткая дорога не влезает, не завершится вообще никогда</td>
 </tr>
 <tr>
-<td>глубина вложенности объявленных субпайплайнов — с <code>depth</code></td>
-<td>вложенность записана в JSON, её не нужно вычислять</td>
+<td>цепочки вызовов субпайплайнов и <code>depth</code></td>
+<td>при проверке рекурсивные ссылки на активные вызовы пропускаются, при исполнении учитывается каждый вызов</td>
 </tr>
 <tr>
 <td>то, что запрашивает каждый <code>retry</code>, — с <code>max_retries</code> и <code>max_delay_seconds</code></td>

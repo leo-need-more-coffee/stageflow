@@ -1460,6 +1460,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#recursive-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recursive calls
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2061,6 +2072,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#recursive-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recursive calls
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2234,14 +2256,23 @@ needed after it. The terminal the run ended at is also in
 <li>The id must be a key of <code>subpipelines</code>, and it may not be the id of the
   root entry node — validation says so before the run.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Recursion is not guarded</p>
-<p>Because the child inherits the same <code>subpipelines</code> map, a subpipeline that
-references itself will keep opening child sessions until the process runs
-out of stack. There is no depth limit in the core: a recursive graph needs
-its own stopping condition — a <code>condition</code> on a depth variable passed
-through <code>inputs</code>.</p>
-</div>
+<h2 id="recursive-calls">Recursive calls<a class="headerlink" href="#recursive-calls" title="Permanent link">&para;</a></h2>
+<p>A subpipeline can call itself directly or through another subpipeline
+(<code>A → B → A</code>). In both cases <a href="../performance/"><code>compile()</code></a> builds a finite
+plan. The <code>allow_cycles</code> flag only applies to <a href="../policy/">loops along edges within a
+graph</a>.</p>
+<p>Give the graph a stopping condition and set a <a href="../limits/">limit</a> on the host.
+There is no depth ceiling by default.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Policy</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"depth"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">500</span><span class="p">}))</span>
+</code></pre></div>
+<p>Validation checks call chains and skips recursive back references. At run
+time each call holds one unit of <code>depth</code> until it returns. The root holds
+zero. Parallel branches share the budget, so their active calls add up.</p>
+<p>When all eight units are in use, the next call ends the run with status
+<code>budget_exceeded</code> and <code>meter: "depth"</code>. Read the peak in
+<code>result.meters["peak_depth"]</code>.</p>
 
 
 

@@ -2097,29 +2097,31 @@ readable from the pipeline, and never wideneable by it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Policy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">BASIC</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"LoadTicketStage"</span><span class="p">,</span> <span class="s2">"ClassifyByRulesStage"</span><span class="p">,</span> <span class="s2">"SearchKnowledgeStage"</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            <span class="s2">"RenderReplyStage"</span><span class="p">,</span> <span class="s2">"SendReplyStage"</span><span class="p">,</span> <span class="s2">"EscalateStage"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="s2">"SetValueStage"</span><span class="p">,</span> <span class="s2">"ConcatStage"</span><span class="p">,</span> <span class="s2">"TemplateStage"</span><span class="p">},</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">node_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">,</span> <span class="s2">"terminal"</span><span class="p">},</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"kb_lookups"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"replies_sent"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"concurrency"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"frame_bytes"</span><span class="p">:</span> <span class="mi">200_000</span><span class="p">},</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">max_retries</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_delay_seconds</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">),</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stages</span><span class="o">=</span><span class="p">{</span><span class="s2">"LoadTicketStage"</span><span class="p">,</span> <span class="s2">"LoadCustomerStage"</span><span class="p">,</span> <span class="s2">"ClassifyByRulesStage"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            <span class="s2">"SearchKnowledgeStage"</span><span class="p">,</span> <span class="s2">"RenderReplyStage"</span><span class="p">,</span> <span class="s2">"SendReplyStage"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="s2">"EscalateStage"</span><span class="p">,</span> <span class="s2">"SetValueStage"</span><span class="p">,</span> <span class="s2">"CopyValueStage"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            <span class="s2">"ConcatStage"</span><span class="p">,</span> <span class="s2">"TemplateStage"</span><span class="p">},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">node_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"entry"</span><span class="p">,</span> <span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"switch"</span><span class="p">,</span> <span class="s2">"wait"</span><span class="p">,</span> <span class="s2">"terminal"</span><span class="p">},</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"seconds"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"iterations"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>                  <span class="s2">"kb_lookups"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"replies_sent"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"escalations"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"concurrency"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"frame_bytes"</span><span class="p">:</span> <span class="mi">200_000</span><span class="p">},</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">max_retries</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_delay_seconds</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">),</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
 </code></pre></div>
-<p>Three things, and <code>None</code> in any of them means "no opinion", which is not the
-same as an empty set: <code>Policy()</code> allows everything, <code>Policy(stages=set())</code>
-allows no stage at all.</p>
+<p>For <code>stages</code> and <code>node_types</code>, <code>None</code> allows the entire registry.
+An empty set forbids everything in that category. Use <code>limits</code> to bound
+spending. <a href="../../policy/">Loops along graph edges</a> require a separate
+<code>allow_cycles=True</code> permission.</p>
 <h2 id="two-layers-the-same-answer">Two layers, the same answer<a class="headerlink" href="#two-layers-the-same-answer" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">pipeline</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>                       <span class="c1"># before: the whole graph, at once</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">Session</span><span class="p">(</span><span class="nb">id</span><span class="o">=...</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=...</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="n">policy</span><span class="p">)</span>    <span class="c1"># during: every node, as it is reached</span>
 </code></pre></div>
-<p>Validation is what a person acts on — it names every problem in one go, so a
-graph can be fixed rather than discovered to be wrong one node at a time. The
-runtime check is what actually holds, because a graph can reach a session
-without ever being validated. Neither replaces the other, and the wording is
-the same either way.</p>
+<p>Calling <code>pipeline.validate(policy)</code> gives the author a list of problems up
+front. Each new <code>Session</code> validates the graph under the caller's policy, even
+when the backend supplies a <a href="../../performance/">compiled plan</a>. During the
+run the engine checks access to each node and stage.</p>
 <p>The example validates in the request handler, before a thread is even
 started:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">policy</span><span class="p">:</span> <span class="n">Policy</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Run</span><span class="p">:</span>
@@ -2171,8 +2173,8 @@ from the JSON</strong>:</p>
 <td>every run passes at least that many nodes, so a graph whose cheapest path does not fit cannot finish at all</td>
 </tr>
 <tr>
-<td>the nesting depth of declared subpipelines against <code>depth</code></td>
-<td>the nesting is written down, not computed</td>
+<td>subpipeline call chains against <code>depth</code></td>
+<td>validation skips recursive back references, and the runtime counts every active call</td>
 </tr>
 <tr>
 <td>what each <code>retry</code> asks for against <code>max_retries</code> and <code>max_delay_seconds</code></td>

@@ -1460,6 +1460,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Рекурсивные вызовы
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2061,6 +2072,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Рекурсивные вызовы
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2233,13 +2255,23 @@
 <li>Идентификатор должен быть ключом <code>subpipelines</code> и не может совпадать с
   идентификатором корневого узла entry — валидация скажет это до запуска.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Рекурсия ничем не ограничена</p>
-<p>Раз ребёнок наследует ту же карту <code>subpipelines</code>, субпайплайн, ссылающийся
-на себя, будет открывать дочерние сессии, пока не кончится стек. Предела
-глубины в ядре нет: рекурсивному графу нужно собственное условие
-остановки — <code>condition</code> по переменной глубины, переданной через <code>inputs</code>.</p>
-</div>
+<h2 id="_5">Рекурсивные вызовы<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>Субпайплайн может вызвать себя напрямую или через другой субпайплайн
+(<code>A → B → A</code>). В обоих случаях <a href="../performance/"><code>compile()</code></a> готовит
+конечный план. Флаг <code>allow_cycles</code> нужен только для
+<a href="../policy/">циклов по рёбрам внутри графа</a>.</p>
+<p>Добавьте условие выхода в сам граф и задайте <a href="../limits/">лимит</a> на
+стороне хоста. По умолчанию потолка глубины нет.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">stageflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Limits</span><span class="p">,</span> <span class="n">Policy</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">Limits</span><span class="p">(</span><span class="n">gauges</span><span class="o">=</span><span class="p">{</span><span class="s2">"depth"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span> <span class="n">counters</span><span class="o">=</span><span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">500</span><span class="p">}))</span>
+</code></pre></div>
+<p>При валидации движок проверяет цепочки вызовов, пропуская рекурсивные
+обратные ссылки. При исполнении каждый вызов занимает единицу <code>depth</code>
+до возврата. Корневая сессия занимает ноль. Бюджет общий, поэтому одновременно
+активные вызовы в параллельных ветках суммируются.</p>
+<p>Если заняты все восемь единиц, следующий вызов завершает прогон со статусом
+<code>budget_exceeded</code> и <code>meter: "depth"</code>. Пик виден в <code>result.meters["peak_depth"]</code>.</p>
 
 
 

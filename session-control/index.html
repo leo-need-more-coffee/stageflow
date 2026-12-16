@@ -1973,6 +1973,11 @@ is one the data can widen, so the host says again what the session may do.
 policy's limits, as on <code>Session</code>. What the run has <strong>spent</strong> does travel: the
 snapshot carries <code>meters</code>, and the restored session goes on from them, so
 stopping and restoring is not a way to a fresh allowance.</p>
+<p>When you start a session with a <a href="../performance/"><code>CompiledPipeline</code></a>, the
+snapshot contains the JSON graph. <code>Session.restore()</code> reads that graph from
+the store. For manual recovery you can reuse a plan for the same graph
+revision with <code>Session.from_snapshot(snap, pipeline=plan, policy=policy)</code>.
+The supplied plan overrides the graph in the snapshot.</p>
 <p>The node the snapshot names is run again from its start: a snapshot taken
 while a stage was running resumes before that stage, not halfway through it.</p>
 <p>A snapshot is the raw material; for a run that waits for a person for days,
