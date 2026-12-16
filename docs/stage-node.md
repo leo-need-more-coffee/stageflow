@@ -46,6 +46,12 @@ and works in either bucket:
 The argument is named without the suffix (`greeting`, `total`). Which bucket
 holds the expression makes no difference — the suffix is what decides.
 
+Validation checks argument names, required bindings and literal types against
+the [stage specification](stage-specification.md). Each attempt receives
+[copies of plain lists and dictionaries](data-model.md). If a stage appends
+to a list, return it with `self.set_outputs({"items": items})` and map it with
+`"outputs": {"items": "items"}` on the node to save it in the frame.
+
 ## Outputs: what goes back into the frame
 
 What the stage returned becomes a namespace of fields:

@@ -37,21 +37,15 @@ one directly:
 from stageflow import capabilities, __version__
 
 capabilities()
-# {"stageflow": "0.16.0", "format": 1,
+# {"stageflow": "0.20.0", "format": 1,
 #  "node_types": ["condition", "entry", "map", "parallel", "stage",
-#                 "subpipeline", "switch", "terminal", "try"],
-#  "stages": 17}
+#                 "subpipeline", "switch", "terminal", "try", "wait"],
+#  "stages": 17, "locales": ["en", "ru"], "cycles": False}
 ```
 
-With a [policy](policy.md) the answer narrows to what that caller may use,
-which is what a backend should serve rather than a description of itself:
-
-```python
-capabilities(basic_plan)
-# {"stageflow": "0.16.0", "format": 1,
-#  "node_types": ["condition", "entry", "stage", "switch", "terminal"],
-#  "stages": 5}
-```
+Pass the caller's [policy](policy.md) to `capabilities(policy)` to tell the
+editor which features to offer. The `cycles` field indicates whether loops
+along graph edges are allowed.
 
 `node_types` is the registry itself, not a list written down beside it: a type
 registered by a plugin appears here too, and a name missing from it is exactly
@@ -60,10 +54,15 @@ it something a client can branch on, which a version range is not — a build
 with a custom node type belongs to no range.
 
 A backend is expected to hand this to its clients. The example backend serves
-it at `GET /api/meta`, together with the version of its own HTTP contract:
+it at `GET /api/meta`, together with the version of its own HTTP contract.
+Here is part of the response for the `basic` plan.
 
 ```json
-{ "api": 1, "stageflow": "0.16.0", "format": 1, "node_types": ["condition", "…"], "stages": 17 }
+{
+  "api": 1, "plan": "basic", "stageflow": "0.20.0", "format": 1,
+  "node_types": ["condition", "entry", "stage", "switch", "terminal", "wait"],
+  "stages": 11, "locales": ["en", "ru"], "cycles": false
+}
 ```
 
 `__version__` is read from the installed distribution. In a source checkout

@@ -37,11 +37,15 @@ stages = generate_stages_json(get_stages())       # спеки стадий дл
 from stageflow import capabilities, __version__
 
 capabilities()
-# {"stageflow": "0.16.0", "format": 1,
+# {"stageflow": "0.20.0", "format": 1,
 #  "node_types": ["condition", "entry", "map", "parallel", "stage",
-#                 "subpipeline", "switch", "terminal", "try"],
-#  "stages": 17}
+#                 "subpipeline", "switch", "terminal", "try", "wait"],
+#  "stages": 17, "locales": ["en", "ru"], "cycles": False}
 ```
+
+Чтобы редактор показывал только доступные возможности, передайте
+[политику](policy.ru.md) клиента в `capabilities(policy)`. Поле `cycles`
+сообщает, разрешены ли циклы по рёбрам графа.
 
 `node_types` — это сам реестр, а не список, записанный рядом с ним: тип,
 зарегистрированный плагином, тоже окажется здесь, а имя, которого в списке
@@ -51,10 +55,15 @@ capabilities()
 диапазон.
 
 Ожидается, что бэкенд отдаёт это своим клиентам. Бэкенд-пример отдаёт по
-`GET /api/meta`, вместе с версией собственного HTTP-контракта:
+`GET /api/meta`, вместе с версией собственного HTTP-контракта.
+Вот часть ответа для тарифа `basic`.
 
 ```json
-{ "api": 1, "stageflow": "0.16.0", "format": 1, "node_types": ["condition", "…"], "stages": 17 }
+{
+  "api": 1, "plan": "basic", "stageflow": "0.20.0", "format": 1,
+  "node_types": ["condition", "entry", "stage", "switch", "terminal", "wait"],
+  "stages": 11, "locales": ["en", "ru"], "cycles": false
+}
 ```
 
 `__version__` читается из установленного дистрибутива. В чекауте, который

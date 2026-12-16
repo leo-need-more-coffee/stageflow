@@ -12,14 +12,14 @@ stages, these node types — and that subset is the boundary the author of the
 graph cannot argue with, because they only write the graph.
 
 ```python
-from stageflow import Context, Pipeline, Policy, Session
+from stageflow import Context, Policy, Session, capabilities
 
 basic = Policy(
-    stages={"LoadTicket", "ClassifyByRules", "Template"},
+    stages={"SetValueStage", "CopyValueStage", "TemplateStage"},
     node_types={"entry", "stage", "condition", "switch", "terminal"},
 )
 
-session = Session(id="run-1", pipeline=pipeline, context=Context(vars=vars),
+session = Session(id="run-1", pipeline=pipeline, context=Context(),
                   policy=basic)
 ```
 
@@ -34,12 +34,12 @@ The two mean opposite things, and the difference is the point:
 | Written | Means |
 |---|---|
 | `Policy()` | no opinion — everything the process has registered |
-| `Policy(stages=set())` | nothing at all |
+| `Policy(stages=set())` | no stages |
 | `Policy(stages={"A"})` | stage `A`, and no other |
 
-A policy that forgot to list its stages must not silently grant every stage
-the process happens to have imported, so the default of each field is `None`
-and an empty set is taken literally.
+Both `stages` and `node_types` default to `None`. To keep newly registered
+stages private, list the permitted stages explicitly. Cycles along graph
+edges are disabled by default.
 
 ## Refused twice: at validation and while running
 
@@ -55,9 +55,8 @@ the first, because somebody saving a graph wants the list of what to change.
 `Session` validates on construction, so a pipeline with a forbidden stage
 never begins — the stage is not reached rather than stopped halfway.
 
-The session also checks while running, on every node and before every stage.
-That second line matters for a graph built in Python and never validated, and
-it costs a set lookup that is skipped entirely when the field is `None`.
+The session also checks the policy at each node and before each stage.
+These checks apply to [compiled plans](performance.md) too.
 
 A refusal at run time is a `PolicyViolationError`, which is a `PermissionError`
 as well as a `StageFlowError`.
@@ -84,9 +83,9 @@ answer to it:
 
 ```python
 capabilities(basic)
-# {"stageflow": "0.13.0",
+# {"stageflow": "0.20.0", "format": 1,
 #  "node_types": ["condition", "entry", "stage", "switch", "terminal"],
-#  "stages": 3}
+#  "stages": 3, "locales": ["en", "ru"], "cycles": False}
 ```
 
 That is what a backend should serve to an editor: the editor needs to know
@@ -94,56 +93,51 @@ what **this** caller may draw, and whether a node type is missing because the
 core is older or because the allowance is narrower is not a distinction it
 has to make.
 
-## Letting a road come back
+## Loops along graph edges
 
-A cycle in the order edges is refused by validation. The language has a loop of
-its own — the [`map` node](map-node.md), bounded by the list it walks — and a
-back edge is bounded by nothing: it spins for as long as the process lives, and
-it is far more often a `next` pointed at the wrong id than a loop somebody
-meant.
+By default, validation rejects an edge that closes a loop. Use
+[`map`](map-node.md) to walk a list. When a condition determines how many
+times to repeat, the host can enable a loop with `allow_cycles=True`.
 
-A host that has something to stop one with can say so:
+Here `enough` sends control back to `bump` while `n` is below three. The
+`steps` limit protects against a mistake in the condition. Every node visit
+counts, including `entry` and `terminal`. Three turns take eight steps.
 
 ```python
-Policy(allow_cycles=True, limits=Limits(counters={"steps": 5_000}))
+import asyncio
+from stageflow import Limits, Pipeline, Policy
+
+pipeline = Pipeline.from_dict({
+    "nodes": [
+        {"id": "start", "type": "entry", "variables": {"n": 0}, "next": "bump"},
+        {"id": "bump", "type": "stage", "stage": "IncrementStage",
+         "arguments": {"vars": {"current": "n"}}, "outputs": {"value": "n"},
+         "next": "enough"},
+        {"id": "enough", "type": "condition", "condition": "vars.n >= 3",
+         "then": "done", "else": "bump"},
+        {"id": "done", "type": "terminal", "artifacts": ["n"]},
+    ],
+})
+policy = Policy(allow_cycles=True, limits=Limits(counters={"steps": 20}))
+plan = pipeline.compile()
+plan.validate(policy)
+result = asyncio.run(plan.run("count", policy=policy))
+print(result.artifacts)  # {'n': 3}
 ```
 
-```json
-{"id": "bump",    "type": "stage", "stage": "Increment",
- "arguments": {"vars": {"current": "n"}}, "outputs": {"value": "n"},
- "next": "enough"},
-{"id": "enough",  "type": "condition", "condition": "vars.n >= 3",
- "then": "done", "else": "bump"}
-```
+Try reducing `steps` to 7. Validation passes, but on the eighth step the
+run returns `result.result["status"] == "budget_exceeded"` and
+`result.result["meter"] == "steps"`. A `try` block cannot catch
+[budget exhaustion](limits.md).
 
-This is the one field here whose default is a restriction rather than the
-absence of one, and the asymmetry is deliberate: every other field narrows what
-the process can already do, while this one permits a shape the language does
-not otherwise have.
+`compile()` preserves the back edge. Pass the policy on every run, even
+after `plan.validate(policy)`. Without it the session rejects the loop.
+Editors can check `capabilities(policy)["cycles"]`. For
+[recursive subpipeline calls](subpipeline-node.md), set `depth`.
 
-**What makes it safe is not in the graph.** A loop that the graph does not end
-is ended by the budget — `BudgetExceeded` is outside the `Exception` tree, so
-no `try` in the pipeline can swallow it, and the run comes back as a result
-saying which meter ran out rather than as a process that stopped answering
-([Limits](limits.md)). Setting `allow_cycles` without a ceiling is permitted
-and is a host's business: a platform may bound its work with a request timeout
-or a supervisor, and a framework arguing with that would be a framework fighting
-its host.
+## Run costs
 
-Everything else is still checked. A graph with a permitted loop in it is
-refused for a `next` that names nothing, for a stage outside the policy, for a
-type that does not exist — allowing a loop is not switching validation off.
-
-Clients are told: `capabilities(policy)` carries `"cycles": true | false`
-alongside the node types, because finding the rule out after writing a graph is
-the worst moment to learn it.
-
-## What a policy does not do
-
-It restricts **what a pipeline is made of**, not **how much it consumes**. A
-graph of allowed stages can still loop, fan out or run for a long time —
-`retry`, `map` over a large list, `parallel` branches.
-
-That is the other half, and it lives in the same object: `Policy(limits=...)`,
-described in [Limits](limits.md). A plan is one value — which blocks, and how
-much of anything.
+`stages` and `node_types` determine which operations are available. Their cost
+depends on the data, the number of attempts and the number of parallel
+branches. Use [`Policy(limits=...)`](limits.md) to bound spending across
+the entire run, including nested calls.

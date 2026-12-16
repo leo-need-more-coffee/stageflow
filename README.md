@@ -81,6 +81,24 @@ print(result.artifacts)  # {'greeting': 'Hello, Alice!'}
 The docstring is the stage's specification. `validate()` checks the graph
 against it, so a wrong argument name is an error before anything runs.
 
+## Running the same graph again
+
+Since 0.20.0, you can prepare a graph once with `Pipeline.compile()`. Each
+call creates a fresh session with its own inputs and budget.
+
+```python
+from stageflow import Context
+
+plan = pipeline.compile()
+bob = asyncio.run(plan.run("demo-bob", context=Context({"user_name": "Bob"})))
+print(bob.artifacts)  # {'greeting': 'Hello, Bob!'}
+```
+
+Use `Session("run-id", plan, policy=policy)` when you need to control the run.
+For a single short run, the original `Session` example is usually enough.
+See [performance measurements](https://leo-need-more-coffee.github.io/stageflow/performance/)
+and [how to limit loops](https://leo-need-more-coffee.github.io/stageflow/policy/).
+
 ## What the graph can do
 
 | | |
@@ -138,12 +156,12 @@ themselves on every push to `main`.
 |---|---|
 | **stageflow** | this one: the core that runs the pipelines |
 | [stageflow-ui](https://github.com/leo-need-more-coffee/stageflow-ui) | the editor: a static page that draws and debugs a graph |
-| [stageflow-example](https://github.com/leo-need-more-coffee/stageflow-example) | a working backend for the editor: a support bot in four pipelines |
+| [stageflow-example](https://github.com/leo-need-more-coffee/stageflow-example) | a working backend for the editor: a support bot with sample pipelines |
 
 ## Development
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,test]"
 python -m unittest discover -s tests
 ```
 

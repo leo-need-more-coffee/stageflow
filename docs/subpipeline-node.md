@@ -135,9 +135,26 @@ Validation checks that `start` is a node of the subpipeline, that each key of
 - The id must be a key of `subpipelines`, and it may not be the id of the
   root entry node — validation says so before the run.
 
-!!! warning "Recursion is not guarded"
-    Because the child inherits the same `subpipelines` map, a subpipeline that
-    references itself will keep opening child sessions until the process runs
-    out of stack. There is no depth limit in the core: a recursive graph needs
-    its own stopping condition — a `condition` on a depth variable passed
-    through `inputs`.
+## Recursive calls
+
+A subpipeline can call itself directly or through another subpipeline
+(`A → B → A`). In both cases [`compile()`](performance.md) builds a finite
+plan. The `allow_cycles` flag only applies to [loops along edges within a
+graph](policy.md).
+
+Give the graph a stopping condition and set a [limit](limits.md) on the host.
+There is no depth ceiling by default.
+
+```python
+from stageflow import Limits, Policy
+
+policy = Policy(limits=Limits(gauges={"depth": 8}, counters={"steps": 500}))
+```
+
+Validation checks call chains and skips recursive back references. At run
+time each call holds one unit of `depth` until it returns. The root holds
+zero. Parallel branches share the budget, so their active calls add up.
+
+When all eight units are in use, the next call ends the run with status
+`budget_exceeded` and `meter: "depth"`. Read the peak in
+`result.meters["peak_depth"]`.

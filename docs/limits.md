@@ -146,7 +146,7 @@ on the tenth element:
 | Checked | Because |
 |---|---|
 | the shortest way through the graph against `steps` | every run passes at least that many nodes, so a graph whose cheapest path does not fit cannot finish at all |
-| how deep the declared subpipelines nest against `depth` | the nesting is written down, not computed |
+| subpipeline call chains against `depth` | validation skips recursive back references, and the runtime counts every active call |
 | what each `retry` asks for against `max_retries` and `max_delay_seconds` | the numbers are in the JSON |
 
 The bound on steps is a **lower** one, which is what makes it safe to refuse

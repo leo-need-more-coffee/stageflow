@@ -17,21 +17,24 @@
 from stageflow import Limits, Policy
 
 BASIC = Policy(
-    stages={"LoadTicketStage", "ClassifyByRulesStage", "SearchKnowledgeStage",
-            "RenderReplyStage", "SendReplyStage", "EscalateStage",
-            "SetValueStage", "ConcatStage", "TemplateStage"},
-    node_types={"entry", "stage", "condition", "switch", "terminal"},
+    stages={"LoadTicketStage", "LoadCustomerStage", "ClassifyByRulesStage",
+            "SearchKnowledgeStage", "RenderReplyStage", "SendReplyStage",
+            "EscalateStage", "SetValueStage", "CopyValueStage",
+            "ConcatStage", "TemplateStage"},
+    node_types={"entry", "stage", "condition", "switch", "wait", "terminal"},
     limits=Limits(
-        counters={"seconds": 15, "steps": 200, "kb_lookups": 20, "replies_sent": 1},
+        counters={"seconds": 15, "steps": 200, "iterations": 50,
+                  "kb_lookups": 20, "replies_sent": 1, "escalations": 1},
         gauges={"concurrency": 2, "depth": 2, "frame_bytes": 200_000},
         max_retries=2, max_delay_seconds=2,
     ),
 )
 ```
 
-Три поля, и `None` в любом из них означает «ограничений нет» — это не то же
-самое, что пустое множество: `Policy()` разрешает всё, а
-`Policy(stages=set())` не разрешает ни одной стадии.
+Для `stages` и `node_types` значение `None` открывает весь реестр.
+Пустое множество запрещает всё в соответствующей категории. Ограничения
+расходов задаёт `limits`. [Циклы по рёбрам](../policy.ru.md) требуют
+отдельного разрешения `allow_cycles=True`.
 
 ## Два рубежа, один и тот же ответ
 
@@ -40,11 +43,10 @@ pipeline.validate(policy)                       # до: весь граф цел
 Session(id=..., pipeline=..., policy=policy)    # во время: каждый узел, когда до него дошли
 ```
 
-Валидация нужна человеку: она перечисляет все проблемы разом, чтобы граф
-можно было починить, а не выяснять по одной ошибке за прогон. Проверка в
-рантайме — то, что держит защиту на самом деле, потому что граф может попасть
-в сессию, вообще не пройдя валидацию. Одно другое не заменяет, а формулировки
-ошибок в обоих случаях одинаковые.
+Вызов `pipeline.validate(policy)` позволяет сразу показать автору список
+ошибок. При создании `Session` движок проверяет граф с политикой вызывающего,
+даже если бэкенд передал [готовый план](../performance.ru.md). Во время
+исполнения он проверяет доступ к каждому узлу и стадии.
 
 В примере валидация стоит прямо в обработчике запроса, ещё до запуска потока:
 
@@ -100,7 +102,7 @@ async def meta(caller: CallerPlan) -> dict:
 | Что проверяется | Почему это честно |
 |---|---|
 | кратчайший путь по графу сверяется с `steps` | любой прогон проходит не меньше узлов, так что граф, у которого даже самая короткая дорога не влезает, не завершится вообще никогда |
-| глубина вложенности объявленных субпайплайнов — с `depth` | вложенность записана в JSON, её не нужно вычислять |
+| цепочки вызовов субпайплайнов и `depth` | при проверке рекурсивные ссылки на активные вызовы пропускаются, при исполнении учитывается каждый вызов |
 | то, что запрашивает каждый `retry`, — с `max_retries` и `max_delay_seconds` | эти числа тоже лежат в JSON |
 
 Стоимости цикла в списке нет и не будет: число проходов берётся из данных, а

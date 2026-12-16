@@ -16,21 +16,24 @@ readable from the pipeline, and never wideneable by it.
 from stageflow import Limits, Policy
 
 BASIC = Policy(
-    stages={"LoadTicketStage", "ClassifyByRulesStage", "SearchKnowledgeStage",
-            "RenderReplyStage", "SendReplyStage", "EscalateStage",
-            "SetValueStage", "ConcatStage", "TemplateStage"},
-    node_types={"entry", "stage", "condition", "switch", "terminal"},
+    stages={"LoadTicketStage", "LoadCustomerStage", "ClassifyByRulesStage",
+            "SearchKnowledgeStage", "RenderReplyStage", "SendReplyStage",
+            "EscalateStage", "SetValueStage", "CopyValueStage",
+            "ConcatStage", "TemplateStage"},
+    node_types={"entry", "stage", "condition", "switch", "wait", "terminal"},
     limits=Limits(
-        counters={"seconds": 15, "steps": 200, "kb_lookups": 20, "replies_sent": 1},
+        counters={"seconds": 15, "steps": 200, "iterations": 50,
+                  "kb_lookups": 20, "replies_sent": 1, "escalations": 1},
         gauges={"concurrency": 2, "depth": 2, "frame_bytes": 200_000},
         max_retries=2, max_delay_seconds=2,
     ),
 )
 ```
 
-Three things, and `None` in any of them means "no opinion", which is not the
-same as an empty set: `Policy()` allows everything, `Policy(stages=set())`
-allows no stage at all.
+For `stages` and `node_types`, `None` allows the entire registry.
+An empty set forbids everything in that category. Use `limits` to bound
+spending. [Loops along graph edges](../policy.md) require a separate
+`allow_cycles=True` permission.
 
 ## Two layers, the same answer
 
@@ -39,11 +42,10 @@ pipeline.validate(policy)                       # before: the whole graph, at on
 Session(id=..., pipeline=..., policy=policy)    # during: every node, as it is reached
 ```
 
-Validation is what a person acts on — it names every problem in one go, so a
-graph can be fixed rather than discovered to be wrong one node at a time. The
-runtime check is what actually holds, because a graph can reach a session
-without ever being validated. Neither replaces the other, and the wording is
-the same either way.
+Calling `pipeline.validate(policy)` gives the author a list of problems up
+front. Each new `Session` validates the graph under the caller's policy, even
+when the backend supplies a [compiled plan](../performance.md). During the
+run the engine checks access to each node and stage.
 
 The example validates in the request handler, before a thread is even
 started:
@@ -99,7 +101,7 @@ from the JSON**:
 | Checked | Why it is honest |
 |---|---|
 | the shortest path through the graph against `steps` | every run passes at least that many nodes, so a graph whose cheapest path does not fit cannot finish at all |
-| the nesting depth of declared subpipelines against `depth` | the nesting is written down, not computed |
+| subpipeline call chains against `depth` | validation skips recursive back references, and the runtime counts every active call |
 | what each `retry` asks for against `max_retries` and `max_delay_seconds` | the numbers are in the JSON |
 
 A loop's cost is not on that list and never will be: the number of passes

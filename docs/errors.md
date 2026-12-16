@@ -35,6 +35,12 @@ Every node type accepts `retry`, and it always repeats **the whole node** —
 for a [`subpipeline`](subpipeline-node.md) the entire child run, for a
 [`map`](map-node.md) the entire loop rather than the element that failed.
 
+The delay counts towards the [`seconds` budget](limits.md). If time runs
+out, the run ends with `budget_exceeded` before the next attempt. A retry of
+the same operation keeps the stage's [`self.idempotency_key`](wait-node.md).
+Pass it to the external service so it can recognise a duplicate request.
+A new visit to the same node in a loop gets a new key.
+
 ## How an error travels
 
 1. The node's own `retry` policies are exhausted.

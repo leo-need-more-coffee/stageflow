@@ -20,6 +20,11 @@ first = await plan.run("ticket-1", context=Context(first_input), policy=policy)
 second = await Session("ticket-2", plan, context=Context(second_input), policy=policy).run()
 ```
 
+Для `compile()` нужен граф, созданный через `Pipeline.from_dict()`.
+План можно проверить отдельно через `plan.validate(policy)`. Права и лимиты
+задавайте при запуске. Если у клиентов разные тарифы, один план можно
+запускать с разными политиками.
+
 План хранит копию JSON-описания. Он заранее готовит порядок инициализации
 переменных, привязки аргументов, области блоков, программы CEL для нативного
 движка и ссылки на подграфы. При использовании celpy выражения компилируются

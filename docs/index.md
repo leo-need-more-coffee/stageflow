@@ -31,9 +31,27 @@ and how much it may spend.
 | [Data model](data-model.md) | the frame, argument buckets, outputs |
 | [Expressions](expressions.md) | CEL, the `.$` suffix, the `vars` namespace |
 
+## Changes since 0.18
+
+**0.20.0** adds [reusable plans with `Pipeline.compile()`](quick-start.md).
+The JSON format stays at `version: 1` and `Session(id, pipeline)` still works.
+[Loops along graph edges](policy.md) still require `allow_cycles=True`. Set
+`steps` to bound the number of nodes visited and `depth` to bound
+[recursive calls](subpipeline-node.md).
+
+If you are upgrading from **0.18** or earlier, check these **0.19.0** changes.
+
+- Run `pipeline.validate(policy)` on saved graphs. Check [argument names,
+  required bindings and literal types](stage-specification.md).
+- Stages receive copies of plain lists and dictionaries. If a stage mutates
+  an argument in place, return the updated value through [`outputs`](data-model.md).
+- Delays between retries count towards the [`seconds` budget](limits.md).
+- The [idempotency key format](wait-node.md) changed. Finish runs that rely
+  on these keys for external operations on the previous engine version.
+
 ## Building a backend
 
-The editor executes nothing: your stages live on a backend of your own. Five
+The editor executes nothing: your stages live on a backend of your own. Six
 steps, taking the [example backend](https://github.com/leo-need-more-coffee/stageflow-example)
 apart in the order it was written.
 
@@ -58,6 +76,7 @@ apart in the order it was written.
 | [The parallel node](parallel-branches.md) | concurrency, merge rules, cancellation |
 | [The try node](try-node.md) | a region of the graph under `except` |
 | [The map node](map-node.md) | a region of the graph run once per element |
+| [The wait node](wait-node.md) | waiting for input, checkpoints and recovery |
 | [The subpipeline node](subpipeline-node.md) | a nested graph and its boundary |
 | [The terminal node](terminal-node.md) | the end of a run, `result` and artifacts |
 | [Errors](errors.md) | `retry`, how an error travels, the exceptions |
@@ -67,6 +86,8 @@ apart in the order it was written.
 | [Localization](localization.md) | answering in the caller's language, stage prose per locale |
 | [Session control](session-control.md) | stop/pause/resume, user input, snapshots |
 | [Step debugging](step-debugging.md) | stopping between nodes, editing the frame |
+| [Observability](observability.md) | events, metrics and tracing |
+| [Performance](performance.md) | graph preparation, repeated runs and benchmarks |
 | [Built-in stages](built-in-stages.md) | what ships with the package |
 | [Stage specification](stage-specification.md) | the YAML docstring contract |
 | [Schema and stage specs](schema-and-stage-specs.md) | JSON Schema and editor metadata |
@@ -76,6 +97,7 @@ apart in the order it was written.
 
 | Page | What it covers |
 |---|---|
+| [Testing](testing.md) | testing stages and pipelines |
 | [Releasing](releasing.md) | tag-driven publishing to PyPI |
 
 Source and issues: [github.com/leo-need-more-coffee/stageflow](https://github.com/leo-need-more-coffee/stageflow)

@@ -28,6 +28,12 @@ policy's limits, as on `Session`. What the run has **spent** does travel: the
 snapshot carries `meters`, and the restored session goes on from them, so
 stopping and restoring is not a way to a fresh allowance.
 
+When you start a session with a [`CompiledPipeline`](performance.md), the
+snapshot contains the JSON graph. `Session.restore()` reads that graph from
+the store. For manual recovery you can reuse a plan for the same graph
+revision with `Session.from_snapshot(snap, pipeline=plan, policy=policy)`.
+The supplied plan overrides the graph in the snapshot.
+
 The node the snapshot names is run again from its start: a snapshot taken
 while a stage was running resumes before that stage, not halfway through it.
 

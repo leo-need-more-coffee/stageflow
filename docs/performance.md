@@ -19,6 +19,11 @@ first = await plan.run("ticket-1", context=Context(first_input), policy=policy)
 second = await Session("ticket-2", plan, context=Context(second_input), policy=policy).run()
 ```
 
+`compile()` requires a graph built with `Pipeline.from_dict()`.
+Use `plan.validate(policy)` to check a prepared plan before running it.
+Supply permissions and limits at run time. Customers on different tiers can
+share one plan and run it under different policies.
+
 The plan copies the JSON definition and prepares entry defaults, argument
 bindings, block regions, native CEL programs and references to child graphs.
 The optional celpy backend compiles expressions within each session.
